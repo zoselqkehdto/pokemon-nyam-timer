@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="ko" data-device="phone" data-orientation="portrait">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>포켓몬 냠냠 타이머 & 다마고치</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(155deg, #dc2626 0%, #991b1b 55%, #450a0a 100%);
+      color: #1e293b;
+    }
+
+    body {
+      padding-top: max(8px, var(--safe-top));
+      padding-bottom: max(12px, var(--safe-bottom));
+      padding-left: max(8px, var(--safe-left));
+      padding-right: max(8px, var(--safe-right));
+    }
+
+    .font-jua {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    }
+
+    /* Pokédex Shell & Hardware Styling */
+    .pokedex-frame {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      border: 4px solid #7f1d1d;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 3px 0 rgba(255, 255, 255, 0.35);
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .lens-blue {
+      background: radial-gradient(circle at 30% 30%, #e0f2fe 0%, #38bdf8 32%, #0284c7 70%, #0c4a6e 100%);
+      border: 3.5px solid #ffffff;
+      box-shadow: 0 0 0 2.5px #1e3a8a, inset 0 -3px 6px rgba(0,0,0,0.35);
+    }
+
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.28);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
+    }
+    .btn-3d:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    /* Responsive Adaptive Rules via data-device & data-orientation */
+    html[data-orientation="landscape"] .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 0.9rem;
+      align-items: stretch;
+    }
+
+    html[data-orientation="portrait"] .split-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* Phone Landscape Ultra-Slim Optimization */
+    html[data-device="phone"][data-orientation="landscape"] .app-header {
+      padding-top: 0.35rem;
+      padding-bottom: 0.35rem;
+      margin-bottom: 0.4rem;
+    }
+    html[data-device="phone"][data-orientation="landscape"] .lens-blue {
+      width: 2.1rem;
+      height: 2.1rem;
+    }
+    html[data-device="phone"][data-orientation="landscape"] .app-title {
+      font-size: 1.05rem;
+    }
+    html[data-device="phone"][data-orientation="landscape"] .nav-tab-btn {
+      padding-top: 0.35rem;
+      padding-bottom: 0.35rem;
+      font-size: 0.8rem;
+    }
+    html[data-device="phone"][data-orientation="landscape"] .meal-svg-wrap {
+      width: 148px;
+      height: 148px;
+    }
+    html[data-device="phone"][data-orientation="landscape"] .lcd-stage-box {
+      min-height: 220px;
+      padding: 0.5rem;
+    }
+    html[data-device="phone"][data-orientation="landscape"] .forest-viewport {
+      height: 235px;
+    }
+
+    /* Tablet & Portrait Sizing */
+    html[data-device="phone"][data-orientation="portrait"] .forest-viewport {
+      height: 360px;
+    }
+    html[data-device="tablet"][data-orientation="portrait"] .forest-viewport {
+      height: 460px;
+    }
+    html[data-device="tablet"][data-orientation="landscape"] .forest-viewport {
+      height: 430px;
+    }
+
+    /* Pokédex Grid Columns by Device & Orientation */
+    html[data-device="phone"][data-orientation="portrait"] .dex-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    html[data-device="phone"][data-orientation="landscape"] .dex-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    html[data-device="tablet"][data-orientation="portrait"] .dex-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    html[data-device="tablet"][data-orientation="landscape"] .dex-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    /* Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .anim-float { animation: floatSlow 2.4s ease-in-out infinite; }
+
+    @keyframes eggWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-6deg); }
+      40% { transform: rotate(6deg); }
+      60% { transform: rotate(-4deg); }
+      80% { transform: rotate(4deg); }
+    }
+    .anim-wiggle { animation: eggWiggle 1.2s ease-in-out infinite; }
+
+    @keyframes eggShakeHard {
+      0%, 100% { transform: rotate(0deg) scale(1.03); }
+      15% { transform: rotate(-11deg) scale(1.05); }
+      30% { transform: rotate(11deg) scale(1.05); }
+      45% { transform: rotate(-9deg) scale(1.04); }
+      60% { transform: rotate(9deg) scale(1.04); }
+      75% { transform: rotate(-5deg); }
+    }
+    .anim-shake-hard { animation: eggShakeHard 0.8s ease-in-out infinite; }
+
+    @keyframes walkHop {
+      0%, 100% { transform: translate(-50%, -82%) scaleY(1); }
+      50% { transform: translate(-50%, -92%) scaleY(1.05); }
+    }
+    .anim-walk { animation: walkHop 0.34s ease-in-out infinite; }
+
+    @keyframes bushRustle {
+      0%, 100% { transform: translate(-50%, -75%) rotate(0deg); }
+      25% { transform: translate(-50%, -75%) rotate(-8deg) scale(1.08); }
+      75% { transform: translate(-50%, -75%) rotate(8deg) scale(1.08); }
+    }
+    .anim-rustle { animation: bushRustle 0.75s ease-in-out infinite; }
+
+    @keyframes targetRingPulse {
+      0% { transform: translate(-50%, -50%) scale(0.65); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0.15; }
+    }
+    .target-ring {
+      animation: targetRingPulse 0.9s ease-out infinite;
+    }
+
+    @keyframes ballWobble {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-22deg); }
+      75% { transform: rotate(22deg); }
+    }
+    .anim-ball-wobble { animation: ballWobble 0.45s ease-in-out infinite; }
+
+    /* 3D Perspective Forest Terrain */
+    .forest-perspective {
+      perspective: 720px;
+      overflow: hidden;
+    }
+    .forest-ground-3d {
+      transform: rotateX(34deg) scale(1.18);
+      transform-origin: center 58%;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease;
+    }
+
+    /* Custom Scrollbar for Pokédex */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body data-device="phone" data-orientation="portrait">
+  <div class="pokedex-frame rounded-3xl p-2.5 sm:p-4">
+    <!-- TOP HARDWARE HEADER -->
+    <header class="app-header flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b-4 border-red-900/60">
+      <div class="flex items-center gap-2.5">
+        <div class="lens-blue w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center shrink-0">
+          <div class="w-2.5 h-2.5 bg-white/80 rounded-full -translate-x-1 -translate-y-1"></div>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-300 border border-red-900"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-yellow-300 border border-yellow-800"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 border border-emerald-900"></span>
+            <span id="device-badge" class="text-[10px] sm:text-xs font-bold bg-red-950/60 text-yellow-200 px-2 py-0.5 rounded-full">자동저장 ON</span>
+          </div>
+          <h1 class="app-title font-jua text-lg sm:text-2xl text-white drop-shadow">포켓몬 냠냠 타이머 &amp; 다마고치</h1>
+        </div>
+      </div>
+
+      <!-- Hardware & Pokédex Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button id="btn-wakelock" onclick="toggleWakeLock()" class="btn-3d bg-slate-800 text-white text-xs sm:text-sm font-bold px-2.5 py-2 rounded-xl border-2 border-slate-950 flex items-center gap-1">
+          <span id="wakelock-icon">💡</span>
+          <span id="wakelock-label">화면유지 OFF</span>
+        </button>
+
+        <button id="btn-sound" onclick="toggleSound()" class="btn-3d bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold px-2.5 py-2 rounded-xl border-2 border-amber-700 flex items-center gap-1">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label">소리 ON</span>
+        </button>
+
+        <button onclick="openPokedexModal()" class="btn-3d bg-blue-600 hover:bg-blue-500 text-white font-jua text-xs sm:text-sm px-3 py-2 rounded-xl border-2 border-blue-950 flex items-center gap-1">
+          <span>📖</span>
+          <span>도감 (<span id="header-dex-count">1</span>/1,025)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- STATUS BANNER & MAIN NAVIGATION TABS -->
+    <div class="bg-red-950/55 rounded-2xl p-2 mb-2.5 border-2 border-red-900/70">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+        <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-yellow-300">
+          <span>⏳ 남은 놀이·모험 시간:</span>
+          <span id="playtime-display" class="bg-slate-900 text-emerald-400 font-mono text-sm sm:text-base px-2.5 py-0.5 rounded-lg border border-emerald-500/50">00:00</span>
+          <span class="text-[11px] text-red-100 hidden sm:inline">(끼니당 +10분 / 하루 최대 30분)</span>
+        </div>
+
+        <div class="flex items-center gap-1 text-[11px] sm:text-xs font-bold">
+          <span id="badge-breakfast" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-600">🌅 아침</span>
+          <span id="badge-lunch" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-600">☀️ 점심</span>
+          <span id="badge-dinner" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-600">🌙 저녁</span>
+        </div>
+      </div>
+
+      <nav class="grid grid-cols-3 gap-1.5 sm:gap-2">
+        <button id="tab-meal" onclick="switchTab('meal')" class="nav-tab-btn btn-3d font-jua text-sm sm:text-base py-2.5 px-2 rounded-xl border-2 bg-yellow-400 text-slate-950 border-yellow-600">
+          🍚 1. 식사 타이머
+        </button>
+        <button id="tab-tamagotchi" onclick="switchTab('tamagotchi')" class="nav-tab-btn btn-3d font-jua text-sm sm:text-base py-2.5 px-2 rounded-xl border-2 bg-white text-slate-800 border-slate-400">
+          🥚 2. 포켓몬 키우기
+        </button>
+        <button id="tab-adventure" onclick="switchTab('adventure')" class="nav-tab-btn btn-3d font-jua text-sm sm:text-base py-2.5 px-2 rounded-xl border-2 bg-white text-slate-800 border-slate-400">
+          🌲 3. 모험하기
+        </button>
+      </nav>
+    </div>
+
+    <!-- ===================================================================
+         TAB 1: 30-MINUTE MEAL COUNTDOWN TIMER
+    ==================================================================== -->
+    <section id="view-meal" class="bg-slate-100 rounded-2xl p-3 sm:p-4 border-4 border-slate-800 shadow-inner">
+      <div class="split-grid">
+        <!-- Left: Circular 30-Min Timer -->
+        <div class="bg-white rounded-2xl p-3 sm:p-4 border-2 border-slate-300 flex flex-col items-center justify-center shadow-sm">
+          <div class="flex gap-1.5 mb-2.5 w-full justify-center">
+            <button id="select-meal-breakfast" onclick="selectMealSlot('breakfast')" class="btn-3d flex-1 max-w-[110px] py-1.5 px-2 rounded-xl font-jua text-xs sm:text-sm border-2 bg-amber-400 border-amber-700 text-slate-950">
+              🌅 아침 식사
+            </button>
+            <button id="select-meal-lunch" onclick="selectMealSlot('lunch')" class="btn-3d flex-1 max-w-[110px] py-1.5 px-2 rounded-xl font-jua text-xs sm:text-sm border-2 bg-slate-200 border-slate-400 text-slate-700">
+              ☀️ 점심 식사
+            </button>
+            <button id="select-meal-dinner" onclick="selectMealSlot('dinner')" class="btn-3d flex-1 max-w-[110px] py-1.5 px-2 rounded-xl font-jua text-xs sm:text-sm border-2 bg-slate-200 border-slate-400 text-slate-700">
+              🌙 저녁 식사
+            </button>
+          </div>
+
+          <div class="meal-svg-wrap relative w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center my-1">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="86" fill="#f8fafc" stroke="#e2e8f0" stroke-width="16" />
+              <circle id="meal-progress-ring" cx="100" cy="100" r="86" fill="none" stroke="#ef4444" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="0" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span id="meal-slot-title" class="text-xs sm:text-sm font-bold text-red-600 bg-red-100 px-2.5 py-0.5 rounded-full mb-1">🌅 아침 식사 중</span>
+              <div id="meal-timer-text" class="font-mono font-black text-3xl sm:text-4xl text-slate-900 tracking-tight">30:00</div>
+              <span class="text-[11px] font-bold text-slate-500 mt-0.5">목표: 30분 꼭꼭 씹어먹기</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Partner Cheer & Timer Controls -->
+        <div class="bg-white rounded-2xl p-3 sm:p-4 border-2 border-slate-300 flex flex-col justify-between gap-3 shadow-sm">
+          <div class="bg-sky-50 rounded-2xl p-3 border-2 border-sky-200 flex items-center gap-3">
+            <div id="meal-partner-preview" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center bg-white rounded-2xl border-2 border-sky-300 p-1"></div>
+            <div>
+              <span id="meal-partner-name" class="inline-block text-xs font-bold bg-blue-600 text-white px-2 py-0.5 rounded-full mb-1">불꽃 알</span>
+              <p id="meal-cheer-msg" class="font-jua text-sm sm:text-base text-slate-800 leading-snug">
+                "맛있게 밥을 다 먹으면 10분 동안 나를 돌보고 모험할 수 있어!"
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 rounded-xl p-2.5 border border-amber-300 text-xs sm:text-sm text-amber-950 font-medium">
+            📌 <strong>규칙 안내:</strong> 아침·점심·저녁 식사마다 <strong>30분</strong> 타이머를 완료하면 다마고치 &amp; 모험 시간이 <strong>10분</strong>씩 충전됩니다. (하루 최대 30분)
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-meal-start" onclick="toggleMealTimer()" class="btn-3d col-span-2 bg-emerald-500 hover:bg-emerald-400 text-white font-jua text-base sm:text-lg py-3 px-4 rounded-2xl border-2 border-emerald-800">
+              ▶️ 식사 타이머 시작!
+            </button>
+            <button onclick="resetMealTimer()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-jua text-xs sm:text-sm py-2.5 px-3 rounded-xl border-2 border-slate-400">
+              🔄 30분 리셋
+            </button>
+            <button onclick="completeMealEarly()" class="btn-3d bg-amber-400 hover:bg-amber-300 text-slate-950 font-jua text-xs sm:text-sm py-2.5 px-3 rounded-xl border-2 border-amber-700">
+              🍽️ 다 먹었어요! (+10분)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: POKÉMON TAMAGOTCHI & MULTI-STAGE EGG INCUBATION
+    ==================================================================== -->
+    <section id="view-tamagotchi" class="hidden bg-slate-100 rounded-2xl p-3 sm:p-4 border-4 border-slate-800 relative">
+      <!-- Locked Overlay when Playtime == 0 -->
+      <div id="tamagotchi-lock-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/88 backdrop-blur-sm rounded-xl flex flex-col items-center justify-center p-5 text-center text-white">
+        <div class="text-5xl mb-3">🍚⏰</div>
+        <h2 class="font-jua text-2xl sm:text-3xl text-yellow-300 mb-2">놀이 시간이 모두 끝났어요!</h2>
+        <p class="text-sm sm:text-base text-slate-200 max-w-md mb-5 leading-relaxed">
+          아침·점심·저녁 밥먹는 시간 30분을 완료하면<br/>포켓몬 다마고치 &amp; 3D 모험 시간 <strong>10분</strong>이 충전돼요!
+        </p>
+        <button onclick="switchTab('meal')" class="btn-3d bg-red-500 hover:bg-red-400 text-white font-jua text-base sm:text-lg px-6 py-3 rounded-2xl border-2 border-red-900">
+          🍚 식사 타이머로 가기
+        </button>
+      </div>
+
+      <div class="split-grid">
+        <!-- Left: LCD Screen Stage -->
+        <div class="lcd-stage-box bg-gradient-to-b from-sky-200 via-emerald-100 to-lime-200 rounded-2xl p-3 sm:p-4 border-4 border-slate-700 flex flex-col justify-between min-h-[290px] relative overflow-hidden">
+          <!-- Sleep Night Overlay -->
+          <div id="sleep-overlay" class="hidden absolute inset-0 z-20 bg-indigo-950/85 text-white flex flex-col items-center justify-center p-4 text-center">
+            <div class="text-5xl mb-2 animate-bounce">💤</div>
+            <p class="font-jua text-xl text-yellow-300 mb-1">포켓몬이 쿨쿨 잠자고 있어요...</p>
+            <p class="text-xs text-indigo-200 mb-4">기분과 체력이 쑥쑥 회복되는 중!</p>
+            <button onclick="wakeUpPartner()" class="btn-3d bg-amber-400 text-slate-950 font-jua text-sm px-4 py-2 rounded-xl border-2 border-amber-700">
+              ☀️ 불 켜서 깨우기
+            </button>
+          </div>
+
+          <!-- Top Info Strip -->
+          <div class="flex items-center justify-between gap-2 bg-white/85 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-slate-300">
+            <div>
+              <span id="pet-stage-badge" class="text-[11px] font-bold bg-amber-500 text-white px-2 py-0.5 rounded-full">알 단계</span>
+              <span id="pet-name-label" class="font-jua text-base sm:text-lg text-slate-900 ml-1">불꽃의 알</span>
+            </div>
+            <button onclick="openEggSelector()" class="btn-3d bg-purple-600 text-white font-jua text-xs px-2.5 py-1 rounded-lg border border-purple-900">
+              🥚 새 알 고르기
+            </button>
+          </div>
+
+          <!-- Center Character & Poops -->
+          <div class="relative flex-1 flex flex-col items-center justify-center my-2">
+            <div id="pet-speech-bubble" class="bg-white border-2 border-slate-700 rounded-2xl px-3 py-1.5 text-xs sm:text-sm font-jua text-slate-800 shadow mb-2 text-center max-w-[92%]">
+              아직 조용히 잠들어 있어요. 따뜻하게 품어주세요!
+            </div>
+
+            <div class="relative flex items-center justify-center">
+              <div id="pet-visual-container" onclick="tapPartner()" class="w-32 h-32 sm:w-40 sm:h-40 flex items-center justify-center cursor-pointer"></div>
+              <div id="poop-container" class="absolute -bottom-1 -right-8 flex gap-1 text-2xl"></div>
+            </div>
+
+            <!-- Floating FX feedback -->
+            <div id="pet-fx-text" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-jua text-xl text-pink-600 drop-shadow bg-white/90 px-3 py-1 rounded-full border-2 border-pink-400 pointer-events-none"></div>
+          </div>
+
+          <!-- Progress Bar (Hatch Warmth OR Evolution EXP) -->
+          <div class="bg-white/90 rounded-xl p-2 border border-slate-300">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span id="progress-label" class="text-amber-800">🥚 부화 진행도 (시간 + 돌보기 + 산책)</span>
+              <span id="progress-value" class="font-mono text-slate-900">0 / 300</span>
+            </div>
+            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-400">
+              <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Care Stats & Action Buttons -->
+        <div class="bg-white rounded-2xl p-3 sm:p-4 border-2 border-slate-300 flex flex-col justify-between gap-3">
+          <!-- Care Meters -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-orange-50 p-2 rounded-xl border border-orange-200">
+              <div class="flex justify-between text-[11px] sm:text-xs font-bold text-orange-900 mb-1">
+                <span>🍎 배부름</span>
+                <span id="stat-hunger-val">80%</span>
+              </div>
+              <div class="w-full h-2 bg-orange-200 rounded-full overflow-hidden">
+                <div id="stat-hunger-bar" class="h-full bg-orange-500 transition-all" style="width: 80%"></div>
+              </div>
+            </div>
+
+            <div class="bg-sky-50 p-2 rounded-xl border border-sky-200">
+              <div class="flex justify-between text-[11px] sm:text-xs font-bold text-sky-900 mb-1">
+                <span>✨ 청결도</span>
+                <span id="stat-clean-val">90%</span>
+              </div>
+              <div class="w-full h-2 bg-sky-200 rounded-full overflow-hidden">
+                <div id="stat-clean-bar" class="h-full bg-sky-500 transition-all" style="width: 90%"></div>
+              </div>
+            </div>
+
+            <div class="bg-pink-50 p-2 rounded-xl border border-pink-200">
+              <div class="flex justify-between text-[11px] sm:text-xs font-bold text-pink-900 mb-1">
+                <span>💖 즐거움</span>
+                <span id="stat-happy-val">85%</span>
+              </div>
+              <div class="w-full h-2 bg-pink-200 rounded-full overflow-hidden">
+                <div id="stat-happy-bar" class="h-full bg-pink-500 transition-all" style="width: 85%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Egg Care Buttons (Shown when partner is an Egg) -->
+          <div id="egg-actions-grid" class="grid grid-cols-2 gap-2">
+            <button id="btn-egg-warm" onclick="careEgg('warm')" class="btn-3d bg-rose-500 text-white font-jua py-2.5 px-2 rounded-xl border-2 border-rose-800 text-xs sm:text-sm flex flex-col items-center">
+              <span>🧣 따뜻하게 품어주기 (+25)</span>
+              <span id="cd-egg-warm" class="text-[10px] font-sans text-rose-100">준비 완료!</span>
+            </button>
+            <button id="btn-egg-lullaby" onclick="careEgg('lullaby')" class="btn-3d bg-indigo-500 text-white font-jua py-2.5 px-2 rounded-xl border-2 border-indigo-800 text-xs sm:text-sm flex flex-col items-center">
+              <span>🎶 자장가 불러주기 (+20)</span>
+              <span id="cd-egg-lullaby" class="text-[10px] font-sans text-indigo-100">준비 완료!</span>
+            </button>
+            <button id="btn-egg-polish" onclick="careEgg('polish')" class="btn-3d bg-sky-500 text-white font-jua py-2.5 px-2 rounded-xl border-2 border-sky-800 text-xs sm:text-sm flex flex-col items-center">
+              <span>✨ 알 닦아주기 (+15)</span>
+              <span id="cd-egg-polish" class="text-[10px] font-sans text-sky-100">준비 완료!</span>
+            </button>
+            <button id="btn-egg-snack" onclick="careEgg('snack')" class="btn-3d bg-amber-500 text-slate-950 font-jua py-2.5 px-2 rounded-xl border-2 border-amber-800 text-xs sm:text-sm flex flex-col items-center">
+              <span>🍎 영양 간식 주기 (+20)</span>
+              <span id="cd-egg-snack" class="text-[10px] font-sans text-amber-950">준비 완료!</span>
+            </button>
+            <button onclick="switchTab('adventure')" class="btn-3d col-span-2 bg-emerald-600 text-white font-jua py-2.5 px-3 rounded-xl border-2 border-emerald-900 text-xs sm:text-sm">
+              🌲 알 품고 3D 숲 산책하기 (걸음당 +2 온기!)
+            </button>
+          </div>
+
+          <!-- Hatched Pokémon Care Buttons (6 Actions) -->
+          <div id="pokemon-actions-grid" class="hidden grid grid-cols-3 gap-2">
+            <button onclick="carePokemon('feed')" class="btn-3d bg-orange-500 text-white font-jua py-2.5 px-1.5 rounded-xl border-2 border-orange-800 text-xs sm:text-sm flex flex-col items-center gap-0.5">
+              <span class="text-lg">🍎</span>
+              <span>밥주기</span>
+            </button>
+            <button onclick="carePokemon('clean')" class="btn-3d bg-amber-600 text-white font-jua py-2.5 px-1.5 rounded-xl border-2 border-amber-900 text-xs sm:text-sm flex flex-col items-center gap-0.5">
+              <span class="text-lg">💩</span>
+              <span>응아치우기</span>
+            </button>
+            <button onclick="carePokemon('play')" class="btn-3d bg-pink-500 text-white font-jua py-2.5 px-1.5 rounded-xl border-2 border-pink-800 text-xs sm:text-sm flex flex-col items-center gap-0.5">
+              <span class="text-lg">🎾</span>
+              <span>놀아주기</span>
+            </button>
+            <button onclick="carePokemon('bath')" class="btn-3d bg-sky-500 text-white font-jua py-2.5 px-1.5 rounded-xl border-2 border-sky-800 text-xs sm:text-sm flex flex-col items-center gap-0.5">
+              <span class="text-lg">🛁</span>
+              <span>목욕하기</span>
+            </button>
+            <button onclick="carePokemon('sleep')" class="btn-3d bg-indigo-600 text-white font-jua py-2.5 px-1.5 rounded-xl border-2 border-indigo-900 text-xs sm:text-sm flex flex-col items-center gap-0.5">
+              <span class="text-lg">💤</span>
+              <span>잠자기</span>
+            </button>
+            <button onclick="switchTab('adventure')" class="btn-3d bg-emerald-600 text-white font-jua py-2.5 px-1.5 rounded-xl border-2 border-emerald-900 text-xs sm:text-sm flex flex-col items-center gap-0.5">
+              <span class="text-lg">🔴</span>
+              <span>포켓몬 잡기</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: TOUCH-ONLY 3D PERSPECTIVE FOREST ADVENTURE
+    ==================================================================== -->
+    <section id="view-adventure" class="hidden bg-slate-100 rounded-2xl p-2.5 sm:p-4 border-4 border-slate-800 relative">
+      <!-- Locked Overlay when Playtime == 0 -->
+      <div id="adventure-lock-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/88 backdrop-blur-sm rounded-xl flex flex-col items-center justify-center p-5 text-center text-white">
+        <div class="text-5xl mb-3">🧭⏰</div>
+        <h2 class="font-jua text-2xl sm:text-3xl text-yellow-300 mb-2">모험 시간이 모두 끝났어요!</h2>
+        <p class="text-sm sm:text-base text-slate-200 max-w-md mb-5 leading-relaxed">
+          식사 시간 30분을 완료하면 야생 포켓몬을 잡으러 모험할 수 있는 <strong>10분</strong>이 충전돼요!
+        </p>
+        <button onclick="switchTab('meal')" class="btn-3d bg-red-500 hover:bg-red-400 text-white font-jua text-base sm:text-lg px-6 py-3 rounded-2xl border-2 border-red-900">
+          🍚 식사 타이머로 가기
+        </button>
+      </div>
+
+      <!-- Region Selector & Bag Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div id="biome-tabs" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+
+        <div class="flex items-center gap-1.5 text-xs font-bold bg-white px-2.5 py-1.5 rounded-xl border border-slate-300 shadow-xs">
+          <span>🔴 <span id="bag-poke">10</span></span>
+          <span>🔵 <span id="bag-great">3</span></span>
+          <span>🟡 <span id="bag-ultra">1</span></span>
+          <span>🍎 <span id="bag-berry">5</span></span>
+        </div>
+      </div>
+
+      <!-- Interactive 3D Forest Viewport -->
+      <div id="forest-viewport"
+           onpointerdown="handleForestPointerDown(event)"
+           onpointermove="handleForestPointerMove(event)"
+           onpointerup="handleForestPointerUp()"
+           onpointercancel="handleForestPointerUp()"
+           class="forest-viewport relative w-full rounded-2xl border-4 border-slate-900 shadow-lg cursor-pointer select-none touch-none overflow-hidden">
+
+        <!-- Parallax Sky & Far Hills -->
+        <div id="forest-sky" class="absolute inset-0 bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-200 transition-colors duration-500">
+          <div class="absolute top-3 left-6 text-3xl opacity-80">☁️</div>
+          <div class="absolute top-5 right-12 text-2xl opacity-75">☁️</div>
+          <div id="forest-hills" class="absolute bottom-[38%] inset-x-0 h-20 opacity-45 flex items-end justify-around text-5xl pointer-events-none">
+            <span>⛰️</span><span>🌲</span><span>⛰️</span><span>🌲</span><span>⛰️</span>
+          </div>
+        </div>
+
+        <!-- 3D Tilted Ground & Y-Sorted Entities -->
+        <div class="forest-perspective absolute inset-0">
+          <div id="forest-ground-3d" class="forest-ground-3d absolute inset-0">
+            <div id="forest-ground-bg" class="absolute inset-0 bg-gradient-to-b from-emerald-400 to-green-600"></div>
+            <!-- Grid texture lines -->
+            <div class="absolute inset-0 opacity-20" style="background-image: linear-gradient(to right, #064e3b 1px, transparent 1px), linear-gradient(to bottom, #064e3b 1px, transparent 1px); background-size: 10% 12.5%;"></div>
+            <!-- Entities Container -->
+            <div id="forest-entities" class="absolute inset-0"></div>
+            <!-- Golden Tap Destination Ring -->
+            <div id="tap-target-ring" class="hidden target-ring absolute w-10 h-10 rounded-full border-4 border-yellow-300 bg-yellow-300/30 pointer-events-none z-10"></div>
+          </div>
+        </div>
+
+        <!-- Top Floating Hint Pill -->
+        <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none z-20">
+          <span id="forest-status-msg" class="bg-slate-950/75 text-white font-jua text-xs sm:text-sm px-3 py-1 rounded-full backdrop-blur-xs">
+            👆 가고 싶은 숲이나 흔들리는 풀숲(👀), 상자(🎁)를 터치하세요!
+          </span>
+          <span id="egg-walk-badge" class="hidden bg-amber-400 text-slate-950 font-jua text-xs px-2.5 py-1 rounded-full border border-amber-700 shadow">
+            🥚 부화 +2/걸음
+          </span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1: FULL NATIONAL POKÉDEX (1,025 POKÉMON, GEN 1–9)
+  ====================================================================== -->
+  <div id="modal-pokedex" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-red-600 border-4 border-red-950 rounded-3xl w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Header -->
+      <div class="p-3 sm:p-4 bg-red-700 text-white flex items-center justify-between gap-2 border-b-4 border-red-950">
+        <div>
+          <h2 class="font-jua text-xl sm:text-2xl">📖 전국 포켓몬 도감 (1~9세대 전체)</h2>
+          <p class="text-xs text-yellow-200 font-bold">등록된 포켓몬: <span id="dex-caught-summary">1</span> / 1,025종</p>
+        </div>
+        <button onclick="closePokedexModal()" class="btn-3d bg-slate-900 text-white font-jua px-4 py-2 rounded-xl border-2 border-slate-700 text-sm">
+          ✕ 닫기
+        </button>
+      </div>
+
+      <!-- Search & Generation Filter -->
+      <div class="p-2.5 sm:p-3 bg-slate-100 border-b-2 border-slate-300 flex flex-col gap-2">
+        <div class="flex flex-wrap gap-2">
+          <input id="dex-search-input" type="text" oninput="filterPokedex()" placeholder="포켓몬 이름 또는 번호 검색 (예: 피카츄, 25, 리자몽, 나오하)"
+                 class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border-2 border-slate-400 text-sm font-bold bg-white focus:outline-none focus:border-blue-600" />
+          <label class="flex items-center gap-1.5 bg-white px-3 py-2 rounded-xl border-2 border-slate-300 text-xs sm:text-sm font-bold cursor-pointer">
+            <input id="dex-caught-only" type="checkbox" onchange="filterPokedex()" class="w-4 h-4 accent-red-600" />
+            <span>잡은 포켓몬만</span>
+          </label>
+        </div>
+
+        <div id="dex-gen-tabs" class="flex gap-1.5 overflow-x-auto pb-1 text-xs font-jua"></div>
+      </div>
+
+      <!-- Scrollable Grid -->
+      <div id="dex-scroll-area" class="flex-1 overflow-y-auto p-3 bg-white">
+        <div id="dex-grid" class="dex-grid grid gap-2 sm:gap-2.5"></div>
+        <div id="dex-load-more-wrap" class="py-4 text-center">
+          <button onclick="renderMoreDexItems()" class="btn-3d bg-blue-600 text-white font-jua px-5 py-2 rounded-xl border-2 border-blue-900 text-sm">
+            더 불러오기 +
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: POKÉMON DETAIL / PARTNER SWAP / DIRECT ENCOUNTER
+  ====================================================================== -->
+  <div id="modal-dex-detail" class="hidden fixed inset-0 z-[60] bg-black/75 flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 border-4 border-slate-900 text-center shadow-2xl">
+      <span id="detail-num" class="inline-block bg-slate-800 text-yellow-300 font-mono text-xs font-bold px-3 py-0.5 rounded-full mb-2">No.0025</span>
+      <div id="detail-artwork" class="w-32 h-32 mx-auto bg-sky-50 rounded-2xl border-2 border-sky-200 flex items-center justify-center p-2 mb-3"></div>
+      <h3 id="detail-name" class="font-jua text-2xl text-slate-900 mb-1">피카츄</h3>
+      <p id="detail-gen" class="text-xs font-bold text-blue-600 mb-3">1세대 (관동지방)</p>
+      <p id="detail-status-text" class="text-xs sm:text-sm text-slate-600 bg-slate-100 rounded-xl p-2.5 mb-4 font-medium">도감에 등록된 친구예요!</p>
+
+      <div class="flex flex-col gap-2">
+        <button id="btn-detail-partner" onclick="selectAsPartner()" class="btn-3d bg-emerald-600 text-white font-jua py-2.5 rounded-xl border-2 border-emerald-900 text-sm sm:text-base">
+          ⭐ 이 포켓몬을 파트너로 데려오기
+        </button>
+        <button id="btn-detail-encounter" onclick="encounterFromDex()" class="btn-3d bg-red-600 text-white font-jua py-2.5 rounded-xl border-2 border-red-900 text-sm sm:text-base">
+          🔴 야생에서 만나러 가기 (포획 도전)
+        </button>
+        <button onclick="closeDexDetail()" class="btn-3d bg-slate-200 text-slate-800 font-jua py-2 rounded-xl border-2 border-slate-400 text-sm">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: CHOOSE NEW EGG (6 ATTRIBUTES)
+  ====================================================================== -->
+  <div id="modal-egg-select" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-5 border-4 border-slate-900 shadow-2xl max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-jua text-xl sm:text-2xl text-slate-900">🥚 어떤 포켓몬 알을 키울까요?</h3>
+        <button onclick="closeEggSelector()" class="btn-3d bg-slate-200 px-3 py-1 rounded-xl font-bold text-sm">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 mb-3">알을 고르면 시간 경과, 따뜻하게 품어주기, 3D 숲 산책으로 정성껏 부화시킬 수 있어요!</p>
+      <div id="egg-choice-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: WILD POKÉMON ENCOUNTER & CATCH BATTLE
+  ====================================================================== -->
+  <div id="modal-encounter" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-md w-full border-4 border-slate-900 overflow-hidden shadow-2xl">
+      <div class="bg-gradient-to-b from-sky-300 via-emerald-100 to-emerald-300 p-4 relative border-b-4 border-slate-800">
+        <div class="flex justify-between items-center mb-2">
+          <span class="bg-red-600 text-white font-jua text-xs px-2.5 py-0.5 rounded-full">야생 포켓몬 출현!</span>
+          <span id="enc-catch-chance" class="bg-slate-900 text-yellow-300 font-bold text-xs px-2.5 py-0.5 rounded-full">포획률: 보통</span>
+        </div>
+
+        <div class="flex items-center justify-around my-2">
+          <div class="flex flex-col items-center">
+            <div id="enc-partner-art" class="w-20 h-20 flex items-center justify-center"></div>
+            <span class="text-[11px] font-bold bg-white/90 px-2 py-0.5 rounded-full mt-1">내 파트너</span>
+          </div>
+
+          <div class="font-jua text-xl text-slate-700">VS</div>
+
+          <div class="flex flex-col items-center relative">
+            <div id="enc-wild-art" class="w-28 h-28 flex items-center justify-center anim-float"></div>
+            <div id="enc-ball-anim" class="hidden absolute inset-0 flex items-center justify-center text-4xl anim-ball-wobble">🔴</div>
+            <span id="enc-wild-name" class="font-jua text-sm bg-slate-900 text-white px-3 py-0.5 rounded-full mt-1">피카츄</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-100">
+        <div class="bg-white border-2 border-slate-300 rounded-xl p-2.5 mb-3 min-h-[48px] flex items-center justify-center text-center">
+          <p id="enc-message" class="font-jua text-sm sm:text-base text-slate-800">앗! 야생 포켓몬이 나타났다! 무엇을 할까?</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="throwPokeball('poke')" class="btn-3d bg-red-500 text-white font-jua py-2.5 px-2 rounded-xl border-2 border-red-800 text-xs sm:text-sm">
+            🔴 몬스터볼 (<span id="enc-cnt-poke">10</span>)
+          </button>
+          <button onclick="throwPokeball('great')" class="btn-3d bg-blue-500 text-white font-jua py-2.5 px-2 rounded-xl border-2 border-blue-800 text-xs sm:text-sm">
+            🔵 슈퍼볼 (<span id="enc-cnt-great">3</span>)
+          </button>
+          <button onclick="throwPokeball('ultra')" class="btn-3d bg-amber-400 text-slate-950 font-jua py-2.5 px-2 rounded-xl border-2 border-amber-700 text-xs sm:text-sm">
+            🟡 하이퍼볼 (<span id="enc-cnt-ultra">1</span>)
+          </button>
+          <button onclick="giveBerryInBattle()" class="btn-3d bg-pink-500 text-white font-jua py-2.5 px-2 rounded-xl border-2 border-pink-800 text-xs sm:text-sm">
+            🍎 나무열매 (<span id="enc-cnt-berry">5</span>)
+          </button>
+          <button onclick="cheerPartnerInBattle()" class="btn-3d bg-emerald-600 text-white font-jua py-2 px-2 rounded-xl border-2 border-emerald-900 text-xs sm:text-sm">
+            ⚡ 파트너 응원
+          </button>
+          <button onclick="fleeEncounter()" class="btn-3d bg-slate-500 text-white font-jua py-2 px-2 rounded-xl border-2 border-slate-800 text-xs sm:text-sm">
+            🏃 도망가기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 5: EGG HATCH CELEBRATION FANFARE
+  ====================================================================== -->
+  <div id="modal-hatch" class="hidden fixed inset-0 z-[70] bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-amber-100 via-white to-yellow-100 rounded-3xl max-w-sm w-full p-6 border-4 border-amber-500 text-center shadow-2xl">
+      <div class="text-4xl mb-2 animate-bounce">🎉✨🥚✨🎉</div>
+      <h3 class="font-jua text-2xl sm:text-3xl text-amber-900 mb-1">축하해요! 알이 부화했어요!</h3>
+      <p class="text-xs sm:text-sm text-amber-800 font-bold mb-3">정성껏 품어준 덕분에 새로운 친구가 태어났어요!</p>
+      <div id="hatch-artwork" class="w-36 h-36 mx-auto bg-white rounded-3xl border-4 border-amber-300 flex items-center justify-center p-3 mb-3 anim-float"></div>
+      <div id="hatch-name" class="font-jua text-2xl text-slate-900 mb-4">파이리</div>
+      <button onclick="closeHatchModal()" class="btn-3d w-full bg-emerald-600 text-white font-jua text-lg py-3 rounded-2xl border-2 border-emerald-900">
+        반가워! 함께 놀기 💖
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] bg-slate-900 text-yellow-300 font-jua text-sm sm:text-base px-5 py-2.5 rounded-full border-2 border-yellow-400 shadow-2xl whitespace-nowrap">
+    알림 메시지
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. COMPLETE 1,025 NATIONAL POKÉDEX KOREAN NAMES (GEN 1 ~ GEN 9)
+    ========================================================================= */
+    const POKEMON_NAMES_RAW = `이상해씨,이상해풀,이상해꽃,파이리,리자드,리자몽,꼬부기,어니부기,거북왕,캐터피,단데기,버터플,뿔충이,딱충이,독침붕,구구,피죤,피죤투,꼬렛,레트라,깨비참,깨비드릴조,아보,아보크,피카츄,라이츄,모래두지,고지,니드런♀,니드리나,니드퀸,니드런♂,니드리노,니드킹,삐삐,픽시,식스테일,나인테일,푸린,푸크린,주뱃,골뱃,뚜벅쵸,냄새꼬,라플레시아,파라스,파라섹트,콘팡,도나리,디그다,닥트리오,나옹,페르시온,고라파덕,골덕,망키,성원숭,가디,윈디,발챙이,슈륙챙이,강챙이,캐이시,윤겔라,후딘,알통몬,근육몬,괴력몬,모다피,우츠동,우츠보트,왕눈해,독파리,꼬마돌,데구리,딱구리,포니타,날쌩마,야돈,야도란,코일,레어코일,파오리,두두,두트리오,쥬쥬,쥬레곤,질퍽이,질뻐기,셀러,파르셀,고오스,고우스트,팬텀,롱스톤,슬리프,슬리퍼,크랩,킹크랩,찌리리공,붐볼,아라리,나시,탕구리,텅구리,시라소몬,홍수몬,내루미,또가스,또도가스,뿔카노,코뿌리,럭키,덩쿠리,캥카,쏘드라,시드라,콘치,왕콘치,별가사리,아쿠스타,마임맨,스라크,루주라,에레브,마그마,쁘사이저,켄타로스,잉어킹,갸라도스,라프라스,메타몽,이브이,샤미드,쥬피썬더,부스터,폴리곤,암나이트,암스타,투구,투구푸스,프테라,잠만보,프리져,썬더,파이어,미뇽,신뇽,망나뇽,뮤츠,뮤,
+치코리타,베이리프,메가니움,브케인,마그케인,블레이범,리아코,엘리게이,장크로다일,꼬리선,다꼬리,부우부,야부엉,레디바,레디안,페이검,아리아도스,크로뱃,초라기,랜턴,피츄,삐,푸푸린,토게피,토게틱,네이티,네이티오,메리프,보송송,전룡,아르코,마릴,마릴리,꼬지모,왕구리,통통코,두코,솜솜코,에이팜,해너츠,해루미,왕자리,우파,누오,에브이,블래키,니로우,야도킹,무우마,안농,마자용,키링키,피콘,쏘콘,노고치,글라이거,강철톤,블루,그랑블루,침바루,핫삼,단단지,헤라크로스,포푸니,깜지곰,링마,마그마그,마그카르고,꾸꾸리,메꾸리,코산호,총어,대포무노,딜리버드,만타인,무장조,델빌,헬가,킹드라,코리갑,코뿌리,폴리곤2,노라키,루브도,배루키,카포에라,뽀뽀라,에레키드,마그비,밀탱크,해피너스,라이코,앤테이,스이쿤,애버라스,데기라스,마기라스,루기아,칠색조,세레비,
+나무지기,나무돌이,나무킹,아차모,영치코,번치코,물짱이,늪짱이,대짱이,포챠나,그라에나,지그제구리,직구리,개무소,실쿤,뷰티플라이,카스쿤,독케일,연꽃몬,로토스,로파파,도토링,잎새코,다탱구,테일로,스왈로,갈모매,패리퍼,랄토스,킬리아,가디안,비구슬,비나방,버섯꼬,버섯모,게을로,발바로,게을킹,토중몬,아이스크,껍질몬,소곤룡,노공룡,폭음룡,마크탕,하리뭉,루리리,코코파스,에나비,델케티,깜까미,입치트,가보리,갱도라,보스로라,요가랑,요가램,썬더라이,썬더볼트,플러시,마이농,볼비트,네오비트,로젤리아,꼴깍몬,꿀꺽몬,샤프니아,샤크니아,고래왕자,고래왕,둔타,폭타,코터스,피그점프,피그킹,얼루기,톱치,비브라바,플라이곤,선인왕,밤선인,파비코,파비코리,쟝고,세비퍼,루나톤,솔록,미꾸리,메깅,가재군,가재장군,오뚝군,점토도리,릴링,릴리요,아노딥스,아말도,빈티나,밀로틱,캐스퐁,켈리몬,어둠대신,다크펫,해골몽,미라몽,트로피우스,치렁,앱솔,마자,눈꼬마,얼음귀신,대굴레오,씨레오,씨카이저,진주몽,헌테일,분홍장이,시라칸,사랑동이,아공이,쉘곤,보만다,메탕,메탕구,메타그로스,레지락,레지아이스,레지스틸,라티아스,라티오스,가이오가,그란돈,레쿠쟈,지라치,테오키스,
+모부기,수풀부기,토대부기,불꽃숭이,파이숭이,초염몽,팽도리,팽태자,엠페르트,찌르꼬,찌르버드,찌르호크,비버니,비버통,귀뚤뚜기,귀뚤톡크,꼬링크,럭시오,렌트라,꼬몽울,로즈레이드,두개도스,램펄드,방패톱스,바리톱스,도롱충이,도롱마담,나메일,세꿀버리,비퀸,파치리스,브이젤,플로젤,체리버,체리꼬,깝질무,트리토돈,겟핸보숭,흔들풍손,둥실라이드,이어롤,이어롭,무우마직,돈크로우,나옹마,몬냥이,랑딸랑,스컹뿡,스컹탱크,동미러,동탁군,꼬지지,흉내내,핑복,페라페,화강돌,딥상어동,한바이트,한카리아스,먹고자,리오르,루카리오,히포포타스,하마돈,스콜피,드래피온,삐딱구리,독개굴,무스틈니,형광어,네오라이트,타만타,눈쓰개,눈설왕,포푸니라,자포코일,내룸벨트,거대코뿌리,덩쿠림보,에레키블,마그마번,토게키스,메가자리,리피아,글레이시아,글라이온,맘모꾸리,폴리곤Z,엘레이드,대코파스,야느와르몽,눈여아,로토무,유크시,엠라이트,아그놈,디아루가,펄기아,히드런,레지기가스,기라티나,크레세리아,피오네,마나피,다크라이,쉐이미,아르세우스,
+비크티니,주리비얀,샤비,샤로다,뚜꾸리,차오꿀,염무왕,수댕이,쌍검자비,대검귀,보르쥐,보르그,요테리,하데리어,바랜드,쌔비냥,레파르다스,야나프,야나키,바오프,바오키,앗차프,앗차키,몽나,몽얌나,콩둘기,유토브,켄호로우,줄뮤마,제브라이카,단굴,암트르,기가이어스,또르박쥐,맘박쥐,두더류,몰드류,다부니,으랏차,토쇠골,노보청,동챙이,두까비,두빅굴,던지미,타격귀,두르보,두르쿤,모아머,마디네,휠구,펜드라,소미안,엘풍,치릴리,드레디어,배쓰나이,깜눈크,악비르,악비아르,달막화,불비달마,마라카치,돌살이,암팰리스,곤율랭,곤율거니,심보러,데스마스,데스니칸,프로토가,늑골라,아켄,아케오스,깨봉이,더스트나,조로아,조로아크,치라미,치라치노,고디탱,고디보미,고디모아젤,유니란,듀란,란쿨루스,꼬지보리,스완나,바닐프티,바닐리치,배바닐라,사철록,바라철록,에몽가,딱정곤,슈바르고,깜놀버슬,뽀록나,탱그릴,탱탱겔,맘복치,파쪼옥,전툴라,철시드,너트령,기어르,기기어르,기기기어르,저리어,저리릴,저리더프,리그레,벰크,불켜미,램프라,샹델라,터검니,액슨도,액스라이즈,코고미,툰베어,프리지오,쪼마리,어지리더,메더,비조푸,비조도,크리만,골비람,골루그,자망칼,절각참,버프론,수리둥보,워글,벌차이,버랜지나,앤티골,아이앤트,모노두,디헤드,삼삼드래,활화르바,불카모스,코바르온,테라키온,비리디온,토네로스,볼트로스,레시라무,제크로무,랜드로스,큐레무,케르디오,메로엣타,게노세크트,
+도치마론,도치보구,브리가론,푸호꼬,테르나,마폭시,개구마르,개굴반장,개굴닌자,파르빗,파르토,화살꼬빈,불화살빈,파이어로,분이벌레,분떠도리,비비용,레오꼬,화염레오,플라베베,플라엣테,플라제스,메이클,고고트,판짱,부란다,트리미앙,냐스퍼,냐오닉스,단칼빙,쌍검킬,킬가르도,슈쁘,프레프티르,나룸퍼프,나루림,오케이징,칼라마네로,거북손손,거북손데스,수레기,드래캄,완철포,블로스터,목도리키텔,일레도리자드,티고라스,견고라스,아마루스,아마루르가,님피아,루차불,데덴네,멜리시,미끄메라,미끄네일,미끄래곤,클레피,나목령,대로트,호바귀,펌킨인,꽁어름,크레베이스,음뱃,음번,제르네아스,이벨타르,지가르데,디안시,후파,볼케니온,
+나몰빼미,빼미스로우,모크나이퍼,냐오불,냐오히트,어흥염,누리공,키요공,누리레느,콕코구리,크라파,왕큰부리,영구스,형사구스,턱지충이,전지충이,투구뿌논,오기지게,모단단게,춤추새,에블리,에리본,암멍이,루가루암,약어리,시마사리,더시마사리,머드나기,만마드,물거미,깨비물거미,짜랑랑,라란티스,자마슈,마셰이드,야도뇽,염뉴트,포곰곰,이븐곰,달콤아,달무리나,달코퀸,큐아링,하랑우탄,내던숭이,꼬시레,갑주무사,모래꿍,모래성이당,해무기,타입:널,실버디,메테노,자말라,폭거북스,토게데마루,따라큐,치갈기,할비롱,타타륜,짜랑꼬,짜랑고우,짜랑고우거,카푸꼬꼬꼭,카푸나비나,카푸브루루,카푸느지느,코스모그,코스모움,솔가레오,루나아라,텅비드,매시붕,페로코체,전수목,철화구야,종이신도,악식킹,네크로즈마,마기아나,마샤도,베베놈,아고용,차곡차곡,두파팡,제라오라,멜탄,멜메탈,
+흥나숭,채키몽,고릴타,염버니,래비풋,에이스번,울머기,누겔레온,인텔리레온,탐리스,요씽리스,파라꼬,파크로우,아머까오,두루지벌레,레돔벌레,이올브,훔처우,폭슬라이,꼬모카,백솜모카,우르,배우르,깨부리,갈가부기,멍파치,펄스멍,탄동,탄차곤,석탄산,과사삭벌레,애프룡,단지래플,모래뱀,사다이사,윽우지,찌로꼬치,꼬치조,일레즌,스트린더,태우지네,다태우지네,때때무노,케오퍼스,데인차,포트데스,몸지브림,손지브림,브리무음,메롱꿍,쏘겨모,오롱털,가로막구리,나이킹,산호르곤,창파나이트,마임꽁꽁,데스판,마빌크,마휘핑,대여르,찌르성게,누니머기,모스노우,돌헨진,빙큐보,에써르,모르페코,끼리동,대왕끼리동,파치래곤,파치르돈,어래곤,어치르돈,두랄루돈,드라꼰,드래런치,드래펄트,자시안,자마젠타,무한다이노,치고마,우라오스,자루도,블리자포스,레이스포스,버드렉스,신비록,사마자르,다투곰,대쓰여너,포푸니크,장침바루,러브로스,
+나오하,나로테,마스카나,뜨아거,악뜨거,라우드본,꾸왁스,아꾸왁,웨이니발,맛보돈,퍼퓨돈,타랜툴라,트래피더,콩알보기,엑스레그,빠모,빠모트,빠르모트,두리쥐,파밀리쥐,쫀도기,바우첼,미니브,올리뇨,올리르바,시비꼬,베리볼트,찌리비,찌리비크,오라티프,마피티프,땃쭈르,태깅구르,그푸리,공푸리,들눈해,육파리,절벼게,캡싸이,스코빌런,구르데,베라카스,하느라기,클레스퍼트라,어리짱,벼리짱,두드리짱,바다그다,바닥트리오,떨구새,맨돌핀,돌핀맨,부르롱,부르르룸,모토마,꿈트렁,초롱순,킬라플로르,망나뇽,묘두기,묘즈마,꼬이밍거,가비루사,어써러셔,싸리용,토오,키키링,노고고치,대도각참,위대한엄니,우렁찬꼬리,사나운버섯,날개치는머리,땅을기는날개,모래털가죽,무쇠바퀴,무쇠보따리,무쇠손,무쇠머리,무쇠독나방,무쇠가시,드니차,드니꽁,드닐레이브,모으령,타부자고,총지엔,파오젠,딩루,위유이,고동치는달,무쇠무인,코라이돈,미라이돈,굽이치는물결,무쇠잎새,과미르,차데스,그우린차,조타구,이야후,기로치,오거폰,브리두라스,과미드라,꿰뚫는화염,날뛰는우레,무쇠암석,무쇠감투,테라파고스,복숭악동`;
+
+    const POKEMON_NAMES = POKEMON_NAMES_RAW.split(',').map((name, idx) => {
+      const id = idx + 1;
+      if (id === 978) return '싸리용';
+      if (id === 999) return '모으령';
+      return name.trim();
+    });
+
+    function getPokemonName(id) {
+      if (id < 0) {
+        const egg = EGG_CATALOG.find(e => e.id === id);
+        return egg ? egg.name : '신비한 알';
+      }
+      return POKEMON_NAMES[id - 1] || `포켓몬 #${id}`;
+    }
+
+    function getGeneration(id) {
+      if (id <= 151) return 1;
+      if (id <= 251) return 2;
+      if (id <= 386) return 3;
+      if (id <= 493) return 4;
+      if (id <= 649) return 5;
+      if (id <= 721) return 6;
+      if (id <= 809) return 7;
+      if (id <= 905) return 8;
+      return 9;
+    }
+
+    const GEN_LABELS = {
+      0: '전체 (1,025)',
+      1: '1세대 관동',
+      2: '2세대 성도',
+      3: '3세대 호연',
+      4: '4세대 신오',
+      5: '5세대 하나',
+      6: '6세대 칼로스',
+      7: '7세대 알로라',
+      8: '8세대 가라르',
+      9: '9세대 팔데아'
+    };
+
+    /* =========================================================================
+       2. EGG CATALOG & 3-STAGE EVOLUTION CHAINS
+    ========================================================================= */
+    const EGG_CATALOG = [
+      { id: -1, name: '불꽃 알', color: '#f97316', spot: '#fef08a', hatchId: 4, desc: '따뜻한 불꽃의 기운이 느껴지는 알 (파이리)' },
+      { id: -2, name: '물방울 알', color: '#0ea5e9', spot: '#e0f2fe', hatchId: 7, desc: '시원한 물방울 무늬가 반짝이는 알 (꼬부기)' },
+      { id: -3, name: '풀잎 알', color: '#22c55e', spot: '#dcfce7', hatchId: 1, desc: '싱그러운 숲속 향기가 나는 알 (이상해씨)' },
+      { id: -4, name: '번개 알', color: '#eab308', spot: '#fef9c3', hatchId: 25, desc: '찌릿찌릿 전기 스파크가 튀는 알 (피카츄)' },
+      { id: -5, name: '페어리 알', color: '#ec4899', spot: '#fce7f3', hatchId: 133, desc: '무지개빛 가능성이 숨겨진 알 (이브이)' },
+      { id: -6, name: '팔데아 모험 알', color: '#10b981', spot: '#a7f3d0', hatchId: 906, desc: '달콤한 꽃향기가 감도는 팔데아 알 (나오하)' }
+    ];
+
+    const EVOLUTION_CHAINS = {
+      1: { next: 2, req: 100 }, 2: { next: 3, req: 220 },
+      4: { next: 5, req: 100 }, 5: { next: 6, req: 220 },
+      7: { next: 8, req: 100 }, 8: { next: 9, req: 220 },
+      25: { next: 26, req: 150 },
+      133: { next: 700, req: 160 },
+      147: { next: 148, req: 120 }, 148: { next: 149, req: 250 },
+      152: { next: 153, req: 100 }, 153: { next: 154, req: 220 },
+      155: { next: 156, req: 100 }, 156: { next: 157, req: 220 },
+      158: { next: 159, req: 100 }, 159: { next: 160, req: 220 },
+      252: { next: 253, req: 100 }, 253: { next: 254, req: 220 },
+      255: { next: 256, req: 100 }, 256: { next: 257, req: 220 },
+      258: { next: 259, req: 100 }, 259: { next: 260, req: 220 },
+      387: { next: 388, req: 100 }, 388: { next: 389, req: 220 },
+      390: { next: 391, req: 100 }, 391: { next: 392, req: 220 },
+      393: { next: 394, req: 100 }, 394: { next: 395, req: 220 },
+      447: { next: 448, req: 150 },
+      656: { next: 657, req: 100 }, 657: { next: 658, req: 220 },
+      906: { next: 907, req: 100 }, 907: { next: 908, req: 220 },
+      909: { next: 910, req: 100 }, 910: { next: 911, req: 220 },
+      912: { next: 913, req: 100 }, 913: { next: 914, req: 220 }
+    };
+
+    /* =========================================================================
+       3. RESPONSIVE DEVICE & ORIENTATION AUTO-DETECTION
+    ========================================================================= */
+    function detectAndApplyLayout() {
+      const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      const isLandscape = vw > vh || (window.screen && window.screen.orientation && window.screen.orientation.type.includes('landscape'));
+      const minSide = Math.min(vw, vh);
+      const isTablet = minSide >= 600 || vw >= 900;
+
+      const device = isTablet ? 'tablet' : 'phone';
+      const orientation = isLandscape ? 'landscape' : 'portrait';
+
+      document.documentElement.dataset.device = device;
+      document.documentElement.dataset.orientation = orientation;
+      document.body.dataset.device = device;
+      document.body.dataset.orientation = orientation;
+
+      if (typeof renderForestEntities === 'function') {
+        renderForestEntities();
+      }
+    }
+
+    window.addEventListener('resize', detectAndApplyLayout);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(detectAndApplyLayout, 60);
+      setTimeout(detectAndApplyLayout, 250);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', detectAndApplyLayout);
+    }
+
+    /* =========================================================================
+       4. PERSISTENT LOCALSTORAGE STATE
+    ========================================================================= */
+    const STORAGE_KEY = 'pokemon_meal_tamagotchi_v1';
+
+    const DEFAULT_STATE = {
+      dateStr: new Date().toDateString(),
+      meals: { breakfast: false, lunch: false, dinner: false },
+      remainingPlaySeconds: 0,
+      partnerId: -1, // starts as Fire Egg
+      eggWarmth: 0,  // 0 to 300
+      eggLastTimestamp: Date.now(),
+      eggCooldowns: { warm: 0, lullaby: 0, polish: 0, snack: 0 },
+      partnerExp: 0,
+      stats: { hunger: 80, clean: 90, happy: 85 },
+      poops: 0,
+      isSleeping: false,
+      caughtIds: [25],
+      bag: { poke: 10, great: 3, ultra: 1, berry: 5 },
+      adventure: { biomeIdx: 0, x: 5, y: 4 },
+      wakeLockOn: false,
+      soundOn: true
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          meals: { ...DEFAULT_STATE.meals, ...(parsed.meals || {}) },
+          eggCooldowns: { ...DEFAULT_STATE.eggCooldowns, ...(parsed.eggCooldowns || {}) },
+          stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) },
+          bag: { ...DEFAULT_STATE.bag, ...(parsed.bag || {}) },
+          adventure: { ...DEFAULT_STATE.adventure, ...(parsed.adventure || {}) }
+        };
+
+        const today = new Date().toDateString();
+        if (merged.dateStr !== today) {
+          merged.dateStr = today;
+          merged.meals = { breakfast: false, lunch: false, dinner: false };
+          merged.remainingPlaySeconds = 0;
+        }
+        return merged;
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       5. SOUND ENGINE (WEB AUDIO API) & WAKE LOCK (상시 전원)
+    ========================================================================= */
+    let audioCtx = null;
+    let bgmInterval = null;
+    let bgmNoteIdx = 0;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration = 0.12, type = 'triangle', gainVal = 0.12, delay = 0) {
+      if (!state.soundOn) return;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function playSfx(kind) {
+      if (!state.soundOn) return;
+      if (kind === 'tap') {
+        playTone(587.33, 0.08, 'sine', 0.1);
+      } else if (kind === 'care') {
+        playTone(523.25, 0.1, 'triangle', 0.14, 0);
+        playTone(659.25, 0.1, 'triangle', 0.14, 0.09);
+        playTone(783.99, 0.18, 'triangle', 0.14, 0.18);
+      } else if (kind === 'step') {
+        playTone(220, 0.05, 'sine', 0.05);
+      } else if (kind === 'encounter') {
+        [330, 392, 493.88, 587.33, 659.25, 783.99].forEach((f, i) => {
+          playTone(f, 0.08, 'sawtooth', 0.09, i * 0.06);
+        });
+      } else if (kind === 'fanfare') {
+        [523.25, 523.25, 523.25, 659.25, 587.33, 659.25, 783.99].forEach((f, i) => {
+          const delays = [0, 0.13, 0.26, 0.4, 0.56, 0.7, 0.86];
+          playTone(f, 0.22, 'triangle', 0.16, delays[i]);
+        });
+      }
+    }
+
+    function startForestBgm() {
+      stopForestBgm();
+      if (!state.soundOn) return;
+      const melody = [392, 440, 493.88, 523.25, 493.88, 440, 392, 329.63, 349.23, 392, 440, 392, 349.23, 329.63, 293.66, 329.63];
+      bgmInterval = setInterval(() => {
+        if (!state.soundOn || activeTab !== 'adventure') return;
+        const note = melody[bgmNoteIdx % melody.length];
+        playTone(note, 0.25, 'sine', 0.035);
+        bgmNoteIdx++;
+      }, 420);
+    }
+
+    function stopForestBgm() {
+      if (bgmInterval) {
+        clearInterval(bgmInterval);
+        bgmInterval = null;
+      }
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      saveState();
+      updateSoundUI();
+      if (state.soundOn) {
+        playSfx('care');
+        if (activeTab === 'adventure') startForestBgm();
+        showToast('🔊 사운드가 켜졌어요!');
+      } else {
+        stopForestBgm();
+        showToast('🔇 사운드가 꺼졌어요.');
+      }
+    }
+
+    function updateSoundUI() {
+      const btn = document.getElementById('btn-sound');
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      if (state.soundOn) {
+        btn.className = 'btn-3d bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold px-2.5 py-2 rounded-xl border-2 border-amber-700 flex items-center gap-1';
+        icon.textContent = '🔊';
+        label.textContent = '소리 ON';
+      } else {
+        btn.className = 'btn-3d bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold px-2.5 py-2 rounded-xl border-2 border-slate-900 flex items-center gap-1';
+        icon.textContent = '🔇';
+        label.textContent = '소리 OFF';
+      }
+    }
+
+    let wakeLockSentinel = null;
+    let wakeFallbackTimer = null;
+
+    async function applyWakeLock(silent = false) {
+      const btn = document.getElementById('btn-wakelock');
+      const icon = document.getElementById('wakelock-icon');
+      const label = document.getElementById('wakelock-label');
+
+      if (state.wakeLockOn) {
+        try {
+          if ('wakeLock' in navigator) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+          }
+        } catch (e) {}
+        if (!wakeFallbackTimer) {
+          wakeFallbackTimer = setInterval(() => {
+            if (state.wakeLockOn && document.visibilityState === 'visible') {
+              document.body.dataset.keepAlive = String(Date.now());
+            }
+          }, 15000);
+        }
+        btn.className = 'btn-3d bg-emerald-500 text-slate-950 text-xs sm:text-sm font-bold px-2.5 py-2 rounded-xl border-2 border-emerald-800 flex items-center gap-1';
+        icon.textContent = '💡';
+        label.textContent = '화면유지 ON';
+        if (!silent) showToast('💡 화면 꺼짐 방지(상시 전원)가 켜졌어요!');
+      } else {
+        if (wakeLockSentinel) {
+          wakeLockSentinel.release().catch(() => {});
+          wakeLockSentinel = null;
+        }
+        if (wakeFallbackTimer) {
+          clearInterval(wakeFallbackTimer);
+          wakeFallbackTimer = null;
+        }
+        btn.className = 'btn-3d bg-slate-800 text-white text-xs sm:text-sm font-bold px-2.5 py-2 rounded-xl border-2 border-slate-950 flex items-center gap-1';
+        icon.textContent = '📴';
+        label.textContent = '화면유지 OFF';
+        if (!silent) showToast('📴 화면유지 모드가 꺼졌어요.');
+      }
+    }
+
+    function toggleWakeLock() {
+      state.wakeLockOn = !state.wakeLockOn;
+      saveState();
+      applyWakeLock(false);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.wakeLockOn) {
+        applyWakeLock(true);
+      }
+    });
+
+    /* =========================================================================
+       6. VISUAL ARTWORK & SVG RENDERERS
+    ========================================================================= */
+    function getArtworkUrl(id) {
+      return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+    }
+
+    function renderEggSvg(eggId, warmth = 0) {
+      const egg = EGG_CATALOG.find(e => e.id === eggId) || EGG_CATALOG[0];
+      const pct = Math.min(100, Math.round((warmth / 300) * 100));
+      const animClass = pct >= 70 ? 'anim-shake-hard' : pct >= 30 ? 'anim-wiggle' : 'anim-float';
+      const cracks = pct >= 70
+        ? `<path d="M46 34 L52 44 L44 52 L53 60" stroke="#334155" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+           <path d="M62 42 L56 50 L63 58" stroke="#334155" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+        : pct >= 40
+        ? `<path d="M48 36 L53 45 L47 51" stroke="#475569" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+        : '';
+
+      return `
+        <svg viewBox="0 0 100 110" class="w-full h-full ${animClass} drop-shadow-md">
+          <ellipse cx="50" cy="58" rx="32" ry="42" fill="${egg.color}" stroke="#1e293b" stroke-width="3.5"/>
+          <circle cx="38" cy="44" r="6" fill="${egg.spot}" opacity="0.9"/>
+          <circle cx="62" cy="52" r="7" fill="${egg.spot}" opacity="0.9"/>
+          <circle cx="43" cy="72" r="5.5" fill="${egg.spot}" opacity="0.9"/>
+          <ellipse cx="38" cy="34" rx="5" ry="9" transform="rotate(-24 38 34)" fill="#ffffff" opacity="0.45"/>
+          ${cracks}
+        </svg>
+      `;
+    }
+
+    function renderPokemonGraphic(id, extraClass = 'w-full h-full object-contain') {
+      if (id < 0) {
+        return renderEggSvg(id, state.eggWarmth);
+      }
+      const name = getPokemonName(id);
+      return `
+        <img src="${getArtworkUrl(id)}" alt="${name}" loading="lazy"
+             class="${extraClass} drop-shadow"
+             onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 100 100&quot;><circle cx=&quot;50&quot; cy=&quot;50&quot; r=&quot;44&quot; fill=&quot;#ef4444&quot; stroke=&quot;#1e293b&quot; stroke-width=&quot;6&quot;/><path d=&quot;M6 50 H94 A44 44 0 0 1 6 50&quot; fill=&quot;#ffffff&quot;/><line x1=&quot;6&quot; y1=&quot;50&quot; x2=&quot;94&quot; y2=&quot;50&quot; stroke=&quot;#1e293b&quot; stroke-width=&quot;6&quot;/><circle cx=&quot;50&quot; cy=&quot;50&quot; r=&quot;13&quot; fill=&quot;#ffffff&quot; stroke=&quot;#1e293b&quot; stroke-width=&quot;6&quot;/></svg>');" />
+      `;
+    }
+
+    /* =========================================================================
+       7. NAVIGATION & PLAYTIME DRAIN ENGINE
+    ========================================================================= */
+    let activeTab = 'meal';
+    let playtimeTimer = null;
+
+    function formatTimeMMSS(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const sec = String(s % 60).padStart(2, '0');
+      return `${m}:${sec}`;
+    }
+
+    function switchTab(tab) {
+      playSfx('tap');
+      activeTab = tab;
+
+      ['meal', 'tamagotchi', 'adventure'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          view.classList.remove('hidden');
+          btn.className = 'nav-tab-btn btn-3d font-jua text-sm sm:text-base py-2.5 px-2 rounded-xl border-2 bg-yellow-400 text-slate-950 border-yellow-600';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'nav-tab-btn btn-3d font-jua text-sm sm:text-base py-2.5 px-2 rounded-xl border-2 bg-white text-slate-800 border-slate-400';
+        }
+      });
+
+      if (tab === 'tamagotchi' || tab === 'adventure') {
+        startPlaytimeDrain();
+      } else {
+        stopPlaytimeDrain();
+      }
+
+      if (tab === 'adventure') {
+        startForestBgm();
+        detectAndApplyLayout();
+      } else {
+        stopForestBgm();
+      }
+
+      refreshAllUI();
+    }
+
+    function startPlaytimeDrain() {
+      if (playtimeTimer) return;
+      playtimeTimer = setInterval(() => {
+        if ((activeTab === 'tamagotchi' || activeTab === 'adventure') && state.remainingPlaySeconds > 0) {
+          state.remainingPlaySeconds = Math.max(0, state.remainingPlaySeconds - 1);
+          saveState();
+          updatePlaytimeDisplay();
+          if (state.remainingPlaySeconds === 0) {
+            stopAutoWalk();
+            showToast('⏰ 오늘의 놀이 시간이 다 끝났어요! 다음 식사를 맛있게 먹어요!');
+          }
+        }
+      }, 1000);
+    }
+
+    function stopPlaytimeDrain() {
+      if (playtimeTimer) {
+        clearInterval(playtimeTimer);
+        playtimeTimer = null;
+      }
+    }
+
+    function updatePlaytimeDisplay() {
+      document.getElementById('playtime-display').textContent = formatTimeMMSS(state.remainingPlaySeconds);
+      const locked = state.remainingPlaySeconds <= 0;
+      document.getElementById('tamagotchi-lock-overlay').classList.toggle('hidden', !locked);
+      document.getElementById('adventure-lock-overlay').classList.toggle('hidden', !locked);
+    }
+
+    /* =========================================================================
+       8. TAB 1: 30-MINUTE MEAL TIMER
+    ========================================================================= */
+    const MEAL_DURATION_SEC = 1800; // 30 minutes
+    let selectedMeal = 'breakfast';
+    let mealRemainingSec = MEAL_DURATION_SEC;
+    let mealRunning = false;
+    let mealInterval = null;
+
+    const CHEER_QUOTES = [
+      '"꼭꼭 씹어 먹으면 알도 따뜻해지고 키도 쑥쑥 자라요!"',
+      '"골고루 맛있게 먹으면 야생 포켓몬을 잡을 힘이 생겨요!"',
+      '"천천히 맛있게 다 먹으면 10분 놀이 시간이 열려요!"',
+      '"물도 한 모금 마시고 즐겁게 식사해요! 파이팅!"'
+    ];
+
+    function selectMealSlot(slot) {
+      if (mealRunning) {
+        showToast('타이머가 돌아가는 중에는 일시정지 후 바꿀 수 있어요!');
+        return;
+      }
+      playSfx('tap');
+      selectedMeal = slot;
+      mealRemainingSec = MEAL_DURATION_SEC;
+      refreshMealUI();
+    }
+
+    function toggleMealTimer() {
+      playSfx('tap');
+      if (mealRunning) {
+        pauseMealTimer();
+      } else {
+        mealRunning = true;
+        const btn = document.getElementById('btn-meal-start');
+        btn.textContent = '⏸️ 식사 일시정지';
+        btn.className = 'btn-3d col-span-2 bg-amber-500 text-slate-950 font-jua text-base sm:text-lg py-3 px-4 rounded-2xl border-2 border-amber-800';
+
+        mealInterval = setInterval(() => {
+          if (mealRemainingSec > 0) {
+            mealRemainingSec--;
+            if (mealRemainingSec % 45 === 0) {
+              const quote = CHEER_QUOTES[Math.floor(Math.random() * CHEER_QUOTES.length)];
+              document.getElementById('meal-cheer-msg').textContent = quote;
+            }
+            refreshMealUI();
+          } else {
+            finishMealSession();
+          }
+        }, 1000);
+      }
+    }
+
+    function pauseMealTimer() {
+      mealRunning = false;
+      if (mealInterval) {
+        clearInterval(mealInterval);
+        mealInterval = null;
+      }
+      const btn = document.getElementById('btn-meal-start');
+      btn.textContent = '▶️ 계속 식사하기!';
+      btn.className = 'btn-3d col-span-2 bg-emerald-500 hover:bg-emerald-400 text-white font-jua text-base sm:text-lg py-3 px-4 rounded-2xl border-2 border-emerald-800';
+    }
+
+    function resetMealTimer() {
+      playSfx('tap');
+      pauseMealTimer();
+      mealRemainingSec = MEAL_DURATION_SEC;
+      document.getElementById('btn-meal-start').textContent = '▶️ 식사 타이머 시작!';
+      refreshMealUI();
+    }
+
+    function completeMealEarly() {
+      finishMealSession();
+    }
+
+    function finishMealSession() {
+      pauseMealTimer();
+      mealRemainingSec = MEAL_DURATION_SEC;
+      document.getElementById('btn-meal-start').textContent = '▶️ 식사 타이머 시작!';
+
+      const alreadyDone = state.meals[selectedMeal];
+      state.meals[selectedMeal] = true;
+      if (!alreadyDone) {
+        state.remainingPlaySeconds = Math.min(1800, state.remainingPlaySeconds + 600);
+      }
+      saveState();
+      playSfx('fanfare');
+      refreshAllUI();
+
+      if (!alreadyDone) {
+        showToast('🎉 식사 완료! 놀이·모험 시간 +10분이 충전되었어요!');
+        switchTab('tamagotchi');
+      } else {
+        showToast('🍽️ 이미 오늘 완료한 식사예요! (하루 최대 30분 충전)');
+      }
+    }
+
+    function refreshMealUI() {
+      const titles = {
+        breakfast: '🌅 아침 식사 중',
+        lunch: '☀️ 점심 식사 중',
+        dinner: '🌙 저녁 식사 중'
+      };
+      document.getElementById('meal-slot-title').textContent = titles[selectedMeal];
+      document.getElementById('meal-timer-text').textContent = formatTimeMMSS(mealRemainingSec);
+
+      const circumference = 540.35;
+      const offset = circumference * (1 - mealRemainingSec / MEAL_DURATION_SEC);
+      document.getElementById('meal-progress-ring').style.strokeDashoffset = String(offset);
+
+      ['breakfast', 'lunch', 'dinner'].forEach(slot => {
+        const btn = document.getElementById(`select-meal-${slot}`);
+        const badge = document.getElementById(`badge-${slot}`);
+        const done = state.meals[slot];
+        const isSelected = selectedMeal === slot;
+
+        btn.className = `btn-3d flex-1 max-w-[110px] py-1.5 px-2 rounded-xl font-jua text-xs sm:text-sm border-2 ${
+          isSelected ? 'bg-amber-400 border-amber-700 text-slate-950' : 'bg-slate-200 border-slate-400 text-slate-700'
+        }`;
+
+        const labelBase = slot === 'breakfast' ? '🌅 아침' : slot === 'lunch' ? '☀️ 점심' : '🌙 저녁';
+        badge.textContent = done ? `${labelBase} ✅` : labelBase;
+        badge.className = done
+          ? 'px-2 py-0.5 rounded-lg bg-emerald-600 text-white border border-emerald-300'
+          : 'px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-600';
+      });
+
+      document.getElementById('meal-partner-preview').innerHTML = renderPokemonGraphic(state.partnerId);
+      document.getElementById('meal-partner-name').textContent = getPokemonName(state.partnerId);
+    }
+
+    /* =========================================================================
+       9. TAB 2: MULTI-STAGE EGG INCUBATION & TAMAGOTCHI CARE
+    ========================================================================= */
+    const EGG_HATCH_TARGET = 300;
+    const EGG_CARE_RULES = {
+      warm: { gain: 25, cdSec: 12, text: '🧣 따뜻하게 품어주었어요! (+25 온기)' },
+      lullaby: { gain: 20, cdSec: 10, text: '🎶 포근한 자장가를 불러주었어요! (+20 온기)' },
+      polish: { gain: 15, cdSec: 8, text: '✨ 알 껍질을 반짝반짝 닦았어요! (+15 온기)' },
+      snack: { gain: 20, cdSec: 12, text: '🍎 영양 간식 기운을 나누어 주었어요! (+20 온기)' }
+    };
+
+    function applyOfflineEggTime() {
+      if (state.partnerId >= 0) return;
+      const now = Date.now();
+      const elapsedMs = Math.max(0, now - (state.eggLastTimestamp || now));
+      const elapsedMins = Math.floor(elapsedMs / 60000);
+      if (elapsedMins >= 1) {
+        const bonus = Math.min(90, elapsedMins * 3); // +3 warmth per minute
+        state.eggLastTimestamp = now;
+        addEggWarmth(bonus, true);
+      }
+    }
+
+    function addEggWarmth(amount, silent = false) {
+      if (state.partnerId >= 0) return;
+      state.eggWarmth = Math.min(EGG_HATCH_TARGET, state.eggWarmth + amount);
+      saveState();
+
+      if (state.eggWarmth >= EGG_HATCH_TARGET) {
+        hatchCurrentEgg();
+      } else if (!silent) {
+        refreshTamagotchiUI();
+      }
+    }
+
+    function careEgg(action) {
+      if (state.remainingPlaySeconds <= 0 || state.partnerId >= 0) return;
+      const rule = EGG_CARE_RULES[action];
+      const now = Date.now();
+      const readyAt = state.eggCooldowns[action] || 0;
+
+      if (now < readyAt) {
+        const waitSec = Math.ceil((readyAt - now) / 1000);
+        showToast(`⏳ ${waitSec}초 뒤에 다시 할 수 있어요!`);
+        return;
+      }
+
+      playSfx('care');
+      state.eggCooldowns[action] = now + rule.cdSec * 1000;
+      state.stats.happy = Math.min(100, state.stats.happy + 5);
+      state.stats.clean = Math.min(100, state.stats.clean + 4);
+      showPetFx(`+${rule.gain} 온기!`);
+      addEggWarmth(rule.gain);
+    }
+
+    function updateEggCooldownLabels() {
+      if (state.partnerId >= 0) return;
+      const now = Date.now();
+      Object.keys(EGG_CARE_RULES).forEach(key => {
+        const btn = document.getElementById(`btn-egg-${key}`);
+        const cdSpan = document.getElementById(`cd-egg-${key}`);
+        if (!btn || !cdSpan) return;
+        const left = Math.ceil(((state.eggCooldowns[key] || 0) - now) / 1000);
+        if (left > 0) {
+          btn.disabled = true;
+          cdSpan.textContent = `${left}초 대기 중`;
+        } else {
+          btn.disabled = false;
+          cdSpan.textContent = '준비 완료!';
+        }
+      });
+    }
+
+    function hatchCurrentEgg() {
+      const egg = EGG_CATALOG.find(e => e.id === state.partnerId) || EGG_CATALOG[0];
+      const hatchedId = egg.hatchId;
+      state.partnerId = hatchedId;
+      state.eggWarmth = 0;
+      state.partnerExp = 0;
+      state.stats = { hunger: 90, clean: 95, happy: 95 };
+      if (!state.caughtIds.includes(hatchedId)) {
+        state.caughtIds.push(hatchedId);
+      }
+      saveState();
+
+      playSfx('fanfare');
+      document.getElementById('hatch-artwork').innerHTML = renderPokemonGraphic(hatchedId);
+      document.getElementById('hatch-name').textContent = `No.${String(hatchedId).padStart(4, '0')} ${getPokemonName(hatchedId)}`;
+      document.getElementById('modal-hatch').classList.remove('hidden');
+      refreshAllUI();
+    }
+
+    function closeHatchModal() {
+      playSfx('tap');
+      document.getElementById('modal-hatch').classList.add('hidden');
+    }
+
+    function tapPartner() {
+      if (state.remainingPlaySeconds <= 0) return;
+      playSfx('tap');
+      if (state.partnerId < 0) {
+        addEggWarmth(2);
+        showPetFx('💕 +2 온기');
+      } else {
+        state.stats.happy = Math.min(100, state.stats.happy + 3);
+        gainPartnerExp(5);
+        showPetFx('💖 기분 좋아!');
+        refreshTamagotchiUI();
+      }
+    }
+
+    function carePokemon(action) {
+      if (state.remainingPlaySeconds <= 0 || state.partnerId < 0) return;
+      if (state.isSleeping && action !== 'sleep') {
+        showToast('💤 먼저 불을 켜서 포켓몬을 깨워주세요!');
+        return;
+      }
+
+      playSfx('care');
+      const name = getPokemonName(state.partnerId);
+
+      if (action === 'feed') {
+        state.stats.hunger = Math.min(100, state.stats.hunger + 22);
+        state.stats.happy = Math.min(100, state.stats.happy + 5);
+        if (Math.random() < 0.4 && state.poops < 4) state.poops++;
+        gainPartnerExp(15);
+        showPetFx('🍎 냠냠! 맛있어!');
+        document.getElementById('pet-speech-bubble').textContent = `${name}가 맛있는 나무열매를 배불리 먹었어요!`;
+      } else if (action === 'clean') {
+        state.poops = 0;
+        state.stats.clean = Math.min(100, state.stats.clean + 25);
+        state.stats.happy = Math.min(100, state.stats.happy + 6);
+        gainPartnerExp(10);
+        showPetFx('✨ 반짝반짝!');
+        document.getElementById('pet-speech-bubble').textContent = '응아를 깨끗이 치워서 상쾌해졌어요!';
+      } else if (action === 'play') {
+        state.stats.happy = Math.min(100, state.stats.happy + 22);
+        state.stats.hunger = Math.max(10, state.stats.hunger - 8);
+        gainPartnerExp(18);
+        showPetFx('🎾 신난다!');
+        document.getElementById('pet-speech-bubble').textContent = `${name}와 공놀이를 하며 신나게 뛰어놀았어요!`;
+      } else if (action === 'bath') {
+        state.stats.clean = 100;
+        state.stats.happy = Math.min(100, state.stats.happy + 10);
+        gainPartnerExp(12);
+        showPetFx('🛁 보글보글!');
+        document.getElementById('pet-speech-bubble').textContent = '따뜻한 거품 목욕으로 뽀송뽀송해졌어요!';
+      } else if (action === 'sleep') {
+        state.isSleeping = true;
+        state.stats.happy = Math.min(100, state.stats.happy + 10);
+        gainPartnerExp(8);
+      }
+
+      saveState();
+      refreshTamagotchiUI();
+    }
+
+    function wakeUpPartner() {
+      playSfx('tap');
+      state.isSleeping = false;
+      saveState();
+      refreshTamagotchiUI();
+    }
+
+    function gainPartnerExp(amount) {
+      if (state.partnerId < 0) return;
+      state.partnerExp += amount;
+      const evo = EVOLUTION_CHAINS[state.partnerId];
+      if (evo && state.partnerExp >= evo.req) {
+        const oldName = getPokemonName(state.partnerId);
+        state.partnerId = evo.next;
+        state.partnerExp = 0;
+        if (!state.caughtIds.includes(state.partnerId)) {
+          state.caughtIds.push(state.partnerId);
+        }
+        playSfx('fanfare');
+        const newName = getPokemonName(state.partnerId);
+        showToast(`🎊 우와! ${oldName}가 ${newName}(으)로 진화했어요!`);
+      }
+    }
+
+    let fxTimeout = null;
+    function showPetFx(text) {
+      const el = document.getElementById('pet-fx-text');
+      el.textContent = text;
+      el.classList.remove('hidden');
+      if (fxTimeout) clearTimeout(fxTimeout);
+      fxTimeout = setTimeout(() => el.classList.add('hidden'), 1100);
+    }
+
+    function refreshTamagotchiUI() {
+      const isEgg = state.partnerId < 0;
+      document.getElementById('egg-actions-grid').classList.toggle('hidden', !isEgg);
+      document.getElementById('pokemon-actions-grid').classList.toggle('hidden', isEgg);
+      document.getElementById('sleep-overlay').classList.toggle('hidden', !state.isSleeping);
+
+      document.getElementById('pet-visual-container').innerHTML = renderPokemonGraphic(state.partnerId, 'w-full h-full object-contain anim-float');
+      document.getElementById('pet-name-label').textContent = getPokemonName(state.partnerId);
+
+      // Poops
+      const poopDiv = document.getElementById('poop-container');
+      poopDiv.innerHTML = !isEgg && state.poops > 0 ? '💩'.repeat(state.poops) : '';
+
+      if (isEgg) {
+        const pct = Math.min(100, Math.round((state.eggWarmth / EGG_HATCH_TARGET) * 100));
+        document.getElementById('pet-stage-badge').textContent = '알 부화 중';
+        document.getElementById('progress-label').textContent = '🥚 부화 온기 (시간 + 돌보기 + 3D 산책)';
+        document.getElementById('progress-value').textContent = `${state.eggWarmth} / ${EGG_HATCH_TARGET} (${pct}%)`;
+        document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+        let msg = '아직 조용히 잠들어 있어요. 따뜻하게 품어주세요!';
+        if (pct >= 70) msg = '금이 살짝 갔어요! 곧 포켓몬이 태어날 것 같아요!';
+        else if (pct >= 30) msg = '안에서 심장 소리가 두근두근 들려요!';
+        document.getElementById('pet-speech-bubble').textContent = msg;
+        updateEggCooldownLabels();
+      } else {
+        const evo = EVOLUTION_CHAINS[state.partnerId];
+        document.getElementById('pet-stage-badge').textContent = `No.${String(state.partnerId).padStart(4, '0')}`;
+        if (evo) {
+          const pct = Math.min(100, Math.round((state.partnerExp / evo.req) * 100));
+          document.getElementById('progress-label').textContent = `⚡ 다음 진화 (${getPokemonName(evo.next)})`;
+          document.getElementById('progress-value').textContent = `${state.partnerExp} / ${evo.req}`;
+          document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+        } else {
+          document.getElementById('progress-label').textContent = '👑 최종 성장 완료';
+          document.getElementById('progress-value').textContent = 'MAX';
+          document.getElementById('progress-bar-fill').style.width = '100%';
+        }
+      }
+
+      // Stats
+      document.getElementById('stat-hunger-val').textContent = `${state.stats.hunger}%`;
+      document.getElementById('stat-hunger-bar').style.width = `${state.stats.hunger}%`;
+      document.getElementById('stat-clean-val').textContent = `${state.stats.clean}%`;
+      document.getElementById('stat-clean-bar').style.width = `${state.stats.clean}%`;
+      document.getElementById('stat-happy-val').textContent = `${state.stats.happy}%`;
+      document.getElementById('stat-happy-bar').style.width = `${state.stats.happy}%`;
+    }
+
+    function openEggSelector() {
+      playSfx('tap');
+      const list = document.getElementById('egg-choice-list');
+      list.innerHTML = EGG_CATALOG.map(egg => `
+        <button onclick="selectNewEgg(${egg.id})" class="btn-3d bg-slate-50 hover:bg-amber-50 p-3 rounded-2xl border-2 border-slate-300 flex items-center gap-3 text-left">
+          <div class="w-14 h-14 shrink-0">${renderEggSvg(egg.id, 0)}</div>
+          <div>
+            <div class="font-jua text-base text-slate-900">${egg.name}</div>
+            <div class="text-xs text-slate-600 leading-snug">${egg.desc}</div>
+          </div>
+        </button>
+      `).join('');
+      document.getElementById('modal-egg-select').classList.remove('hidden');
+    }
+
+    function closeEggSelector() {
+      document.getElementById('modal-egg-select').classList.add('hidden');
+    }
+
+    function selectNewEgg(eggId) {
+      playSfx('care');
+      state.partnerId = eggId;
+      state.eggWarmth = 0;
+      state.eggLastTimestamp = Date.now();
+      state.eggCooldowns = { warm: 0, lullaby: 0, polish: 0, snack: 0 };
+      state.poops = 0;
+      state.isSleeping = false;
+      saveState();
+      closeEggSelector();
+      refreshAllUI();
+      showToast('🥚 새로운 포켓몬 알을 선택했어요!');
+    }
+
+    /* =========================================================================
+       10. TAB 3: TOUCH-ONLY 3D PERSPECTIVE FOREST ADVENTURE
+    ========================================================================= */
+    const BIOMES = [
+      {
+        name: '🌲 태초마을 풀숲',
+        skyClass: 'from-sky-400 via-sky-200 to-emerald-200',
+        groundClass: 'from-emerald-400 to-green-600',
+        treeEmoji: '🌲',
+        bushEmoji: '🌿',
+        pool: [1, 4, 7, 10, 13, 16, 19, 25, 29, 32, 35, 39, 43, 52, 58, 69, 133, 152, 155, 158, 172, 175, 252, 255, 258, 387, 390, 393, 495, 498, 501, 650, 653, 656, 722, 725, 728, 810, 813, 816, 906, 909, 912]
+      },
+      {
+        name: '🌊 블루시티 강가',
+        skyClass: 'from-cyan-400 via-sky-200 to-blue-200',
+        groundClass: 'from-cyan-400 to-blue-600',
+        treeEmoji: '🌴',
+        bushEmoji: '💧',
+        pool: [7, 8, 9, 54, 55, 60, 61, 72, 79, 86, 90, 98, 116, 118, 120, 129, 130, 131, 134, 158, 183, 194, 258, 349, 350, 393, 501, 656, 658, 728, 816, 912, 977]
+      },
+      {
+        name: '🌋 붉은산 화산동굴',
+        skyClass: 'from-orange-500 via-amber-300 to-stone-300',
+        groundClass: 'from-amber-600 to-stone-800',
+        treeEmoji: '🌋',
+        bushEmoji: '🔥',
+        pool: [4, 5, 6, 37, 38, 58, 59, 77, 78, 95, 104, 111, 126, 136, 146, 155, 218, 228, 246, 255, 322, 324, 390, 443, 445, 498, 653, 725, 813, 909, 935]
+      },
+      {
+        name: '🏛️ 상록숲 & 유적지',
+        skyClass: 'from-indigo-400 via-purple-200 to-emerald-200',
+        groundClass: 'from-lime-500 to-emerald-800',
+        treeEmoji: '🌳',
+        bushEmoji: '🍄',
+        pool: [35, 39, 63, 64, 65, 92, 93, 94, 113, 122, 123, 143, 147, 148, 149, 175, 196, 197, 201, 212, 280, 282, 302, 359, 447, 448, 470, 471, 570, 571, 679, 700, 778, 858, 957, 959]
+      },
+      {
+        name: '💎 팔데아 대공',
+        skyClass: 'from-fuchsia-500 via-indigo-300 to-cyan-200',
+        groundClass: 'from-violet-500 to-indigo-900',
+        treeEmoji: '💎',
+        bushEmoji: '✨',
+        pool: [144, 145, 146, 150, 151, 243, 244, 245, 249, 250, 251, 380, 381, 382, 383, 384, 385, 483, 484, 487, 491, 493, 643, 644, 716, 717, 718, 791, 792, 888, 889, 890, 906, 909, 912, 1000, 1007, 1008, 1017, 1024]
+      }
+    ];
+
+    const GRID_COLS = 10;
+    const GRID_ROWS = 8;
+    let obstacles = new Set();
+    let rustlingBushes = [];
+    let treasureChests = [];
+    let autoWalkTimer = null;
+    let isDraggingForest = false;
+
+    function generateBiomeMap() {
+      obstacles.clear();
+      rustlingBushes = [];
+      treasureChests = [];
+
+      const fixedTrees = [
+        [1, 1], [8, 1], [2, 2], [7, 2], [1, 5], [8, 5], [3, 6], [6, 6]
+      ];
+      fixedTrees.forEach(([x, y]) => {
+        if (x !== state.adventure.x || y !== state.adventure.y) {
+          obstacles.add(`${x},${y}`);
+        }
+      });
+
+      const freeCells = [];
+      for (let y = 0; y < GRID_ROWS; y++) {
+        for (let x = 0; x < GRID_COLS; x++) {
+          if (!obstacles.has(`${x},${y}`) && (x !== state.adventure.x || y !== state.adventure.y)) {
+            freeCells.push({ x, y });
+          }
+        }
+      }
+
+      freeCells.sort(() => Math.random() - 0.5);
+      rustlingBushes = freeCells.slice(0, 4);
+      treasureChests = freeCells.slice(4, 6);
+    }
+
+    function selectBiome(idx) {
+      playSfx('tap');
+      stopAutoWalk();
+      state.adventure.biomeIdx = idx;
+      state.adventure.x = 5;
+      state.adventure.y = 4;
+      saveState();
+      generateBiomeMap();
+      refreshAdventureUI();
+    }
+
+    function renderForestEntities() {
+      const container = document.getElementById('forest-entities');
+      if (!container) return;
+      const biome = BIOMES[state.adventure.biomeIdx] || BIOMES[0];
+
+      const items = [];
+
+      // Trees (obstacles)
+      obstacles.forEach(key => {
+        const [x, y] = key.split(',').map(Number);
+        items.push({
+          x, y, z: y * 10 + 2,
+          html: `<div class="text-2xl sm:text-3xl drop-shadow-md">${biome.treeEmoji}</div>`
+        });
+      });
+
+      // Rustling bushes
+      rustlingBushes.forEach(b => {
+        items.push({
+          x: b.x, y: b.y, z: b.y * 10 + 1,
+          isRustle: true,
+          html: `<div class="relative flex flex-col items-center">
+                   <span class="text-xs bg-red-600 text-white px-1 rounded-full font-bold -mb-1">👀</span>
+                   <span class="text-xl sm:text-2xl">${biome.bushEmoji}</span>
+                 </div>`
+        });
+      });
+
+      // Treasure chests
+      treasureChests.forEach(c => {
+        items.push({
+          x: c.x, y: c.y, z: c.y * 10 + 2,
+          html: `<div class="text-xl sm:text-2xl animate-bounce drop-shadow">🎁</div>`
+        });
+      });
+
+      // Partner follower (1 tile behind or beside trainer)
+      const px = Math.max(0, state.adventure.x - 1);
+      const py = state.adventure.y;
+      const partnerHtml = state.partnerId < 0
+        ? `<div class="w-8 h-8 sm:w-9 sm:h-9">${renderEggSvg(state.partnerId, state.eggWarmth)}</div>`
+        : `<img src="${getArtworkUrl(state.partnerId)}" class="w-9 h-9 sm:w-11 sm:h-11 object-contain drop-shadow" onerror="this.style.display='none'"/>`;
+
+      items.push({
+        x: px, y: py, z: py * 10 + 3,
+        isWalk: true,
+        html: `<div class="flex flex-col items-center">
+                 ${partnerHtml}
+                 <div class="w-5 h-1.5 bg-black/30 rounded-full -mt-1"></div>
+               </div>`
+      });
+
+      // Trainer
+      items.push({
+        x: state.adventure.x,
+        y: state.adventure.y,
+        z: state.adventure.y * 10 + 4,
+        isWalk: true,
+        html: `<div class="flex flex-col items-center">
+                 <span class="text-2xl sm:text-3xl drop-shadow-md">🧢</span>
+                 <div class="w-6 h-1.5 bg-black/35 rounded-full -mt-1"></div>
+               </div>`
+      });
+
+      items.sort((a, b) => a.z - b.z);
+
+      container.innerHTML = items.map(item => {
+        const leftPct = ((item.x + 0.5) / GRID_COLS) * 100;
+        const topPct = ((item.y + 0.5) / GRID_ROWS) * 100;
+        const extraAnim = item.isRustle ? 'anim-rustle' : item.isWalk ? 'anim-walk' : '';
+        return `
+          <div style="left: ${leftPct}%; top: ${topPct}%; z-index: ${item.z}; transform: translate(-50%, -78%);"
+               class="absolute pointer-events-none ${extraAnim}">
+            ${item.html}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function refreshAdventureUI() {
+      const biomeIdx = state.adventure.biomeIdx || 0;
+      const biome = BIOMES[biomeIdx];
+
+      const tabsEl = document.getElementById('biome-tabs');
+      tabsEl.innerHTML = BIOMES.map((b, i) => `
+        <button onclick="selectBiome(${i})" class="btn-3d px-2.5 py-1.5 rounded-xl font-jua text-xs sm:text-sm border-2 shrink-0 ${
+          i === biomeIdx ? 'bg-emerald-600 text-white border-emerald-950' : 'bg-white text-slate-700 border-slate-300'
+        }">
+          ${b.name}
+        </button>
+      `).join('');
+
+      document.getElementById('forest-sky').className = `absolute inset-0 bg-gradient-to-b ${biome.skyClass} transition-colors duration-500`;
+      document.getElementById('forest-ground-bg').className = `absolute inset-0 bg-gradient-to-b ${biome.groundClass}`;
+
+      document.getElementById('bag-poke').textContent = state.bag.poke;
+      document.getElementById('bag-great').textContent = state.bag.great;
+      document.getElementById('bag-ultra').textContent = state.bag.ultra;
+      document.getElementById('bag-berry').textContent = state.bag.berry;
+
+      document.getElementById('egg-walk-badge').classList.toggle('hidden', state.partnerId >= 0);
+
+      if (obstacles.size === 0) generateBiomeMap();
+      renderForestEntities();
+    }
+
+    function clientPointToGrid(clientX, clientY) {
+      const ground = document.getElementById('forest-ground-3d');
+      const rect = ground.getBoundingClientRect();
+      const relX = Math.max(0, Math.min(0.999, (clientX - rect.left) / rect.width));
+      const relY = Math.max(0, Math.min(0.999, (clientY - rect.top) / rect.height));
+      return {
+        gx: Math.floor(relX * GRID_COLS),
+        gy: Math.floor(relY * GRID_ROWS)
+      };
+    }
+
+    function handleForestPointerDown(e) {
+      if (state.remainingPlaySeconds <= 0) return;
+      isDraggingForest = true;
+      const { gx, gy } = clientPointToGrid(e.clientX, e.clientY);
+      showTargetRing(gx, gy);
+      walkBfsTo(gx, gy);
+    }
+
+    function handleForestPointerMove(e) {
+      if (!isDraggingForest || state.remainingPlaySeconds <= 0) return;
+      const { gx, gy } = clientPointToGrid(e.clientX, e.clientY);
+      if (gx !== state.adventure.x || gy !== state.adventure.y) {
+        showTargetRing(gx, gy);
+        walkBfsTo(gx, gy);
+      }
+    }
+
+    function handleForestPointerUp() {
+      isDraggingForest = false;
+    }
+
+    function showTargetRing(gx, gy) {
+      const ring = document.getElementById('tap-target-ring');
+      ring.style.left = `${((gx + 0.5) / GRID_COLS) * 100}%`;
+      ring.style.top = `${((gy + 0.5) / GRID_ROWS) * 100}%`;
+      ring.classList.remove('hidden');
+    }
+
+    function stopAutoWalk() {
+      if (autoWalkTimer) {
+        clearInterval(autoWalkTimer);
+        autoWalkTimer = null;
+      }
+      const ring = document.getElementById('tap-target-ring');
+      if (ring) ring.classList.add('hidden');
+    }
+
+    function findPathBfs(sx, sy, tx, ty) {
+      if (obstacles.has(`${tx},${ty}`)) return [];
+      const queue = [[{ x: sx, y: sy }]];
+      const visited = new Set([`${sx},${sy}`]);
+
+      while (queue.length > 0) {
+        const path = queue.shift();
+        const curr = path[path.length - 1];
+        if (curr.x === tx && curr.y === ty) return path.slice(1);
+
+        const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+        for (const [dx, dy] of dirs) {
+          const nx = curr.x + dx;
+          const ny = curr.y + dy;
+          const key = `${nx},${ny}`;
+          if (nx >= 0 && nx < GRID_COLS && ny >= 0 && ny < GRID_ROWS && !visited.has(key) && !obstacles.has(key)) {
+            visited.add(key);
+            queue.push([...path, { x: nx, y: ny }]);
+          }
+        }
+      }
+      return [];
+    }
+
+    function walkBfsTo(tx, ty) {
+      stopAutoWalk();
+      showTargetRing(tx, ty);
+      const path = findPathBfs(state.adventure.x, state.adventure.y, tx, ty);
+      if (path.length === 0) {
+        document.getElementById('tap-target-ring').classList.add('hidden');
+        return;
+      }
+
+      let stepIndex = 0;
+      autoWalkTimer = setInterval(() => {
+        if (stepIndex >= path.length || state.remainingPlaySeconds <= 0) {
+          stopAutoWalk();
+          return;
+        }
+        const next = path[stepIndex++];
+        stepTrainerTo(next.x, next.y);
+      }, 210);
+    }
+
+    function stepTrainerTo(nx, ny) {
+      state.adventure.x = nx;
+      state.adventure.y = ny;
+      playSfx('step');
+
+      // Egg warmth +2 per step
+      if (state.partnerId < 0) {
+        addEggWarmth(2, true);
+        document.getElementById('forest-status-msg').textContent = `🥚 산책하며 알을 따뜻하게 품는 중! (${state.eggWarmth}/300)`;
+      }
+
+      // Check treasure chest
+      const chestIdx = treasureChests.findIndex(c => c.x === nx && c.y === ny);
+      if (chestIdx !== -1) {
+        treasureChests.splice(chestIdx, 1);
+        stopAutoWalk();
+        playSfx('care');
+        const roll = Math.random();
+        if (roll < 0.4) {
+          state.bag.poke += 2;
+          showToast('🎁 보물상자에서 몬스터볼 2개를 얻었어요!');
+        } else if (roll < 0.7) {
+          state.bag.great += 1;
+          showToast('🎁 보물상자에서 슈퍼볼 1개를 얻었어요!');
+        } else {
+          state.bag.berry += 2;
+          showToast('🎁 보물상자에서 맛있는 나무열매 2개를 얻었어요!');
+        }
+        saveState();
+        refreshAdventureUI();
+        return;
+      }
+
+      // Check rustling bush
+      const bushIdx = rustlingBushes.findIndex(b => b.x === nx && b.y === ny);
+      if (bushIdx !== -1) {
+        rustlingBushes.splice(bushIdx, 1);
+        stopAutoWalk();
+        saveState();
+        refreshAdventureUI();
+        startWildEncounter();
+        return;
+      }
+
+      // Random grass encounter (14%)
+      if (Math.random() < 0.14) {
+        stopAutoWalk();
+        saveState();
+        refreshAdventureUI();
+        startWildEncounter();
+        return;
+      }
+
+      saveState();
+      renderForestEntities();
+    }
+
+    /* =========================================================================
+       11. WILD POKÉMON ENCOUNTER & CATCH BATTLE
+    ========================================================================= */
+    let currentWildId = 25;
+    let catchBonus = 0;
+
+    function startWildEncounter(forcedId = null) {
+      playSfx('encounter');
+      const biome = BIOMES[state.adventure.biomeIdx] || BIOMES[0];
+      currentWildId = forcedId || biome.pool[Math.floor(Math.random() * biome.pool.length)];
+      catchBonus = 0;
+
+      document.getElementById('enc-wild-art').innerHTML = renderPokemonGraphic(currentWildId);
+      document.getElementById('enc-partner-art').innerHTML = renderPokemonGraphic(state.partnerId);
+      document.getElementById('enc-wild-name').textContent = `No.${String(currentWildId).padStart(4, '0')} ${getPokemonName(currentWildId)}`;
+      document.getElementById('enc-message').textContent = `앗! 야생 ${getPokemonName(currentWildId)}(이)가 나타났다!`;
+      document.getElementById('enc-catch-chance').textContent = '포획률: 보통';
+      document.getElementById('enc-ball-anim').classList.add('hidden');
+
+      updateEncounterBagUI();
+      document.getElementById('modal-encounter').classList.remove('hidden');
+    }
+
+    function updateEncounterBagUI() {
+      document.getElementById('enc-cnt-poke').textContent = state.bag.poke;
+      document.getElementById('enc-cnt-great').textContent = state.bag.great;
+      document.getElementById('enc-cnt-ultra').textContent = state.bag.ultra;
+      document.getElementById('enc-cnt-berry').textContent = state.bag.berry;
+    }
+
+    function giveBerryInBattle() {
+      if (state.bag.berry <= 0) {
+        showToast('🍎 나무열매가 부족해요! 숲속 보물상자를 찾아보세요!');
+        return;
+      }
+      playSfx('care');
+      state.bag.berry--;
+      catchBonus = Math.min(0.45, catchBonus + 0.22);
+      saveState();
+      updateEncounterBagUI();
+      document.getElementById('enc-catch-chance').textContent = '포획률: 매우 높음! 🍎';
+      document.getElementById('enc-message').textContent = `${getPokemonName(currentWildId)}에게 달콤한 나무열매를 주었다! 잡기 쉬워졌다!`;
+    }
+
+    function cheerPartnerInBattle() {
+      playSfx('care');
+      catchBonus = Math.min(0.45, catchBonus + 0.12);
+      document.getElementById('enc-catch-chance').textContent = '포획률: 상승! ⚡';
+      document.getElementById('enc-message').textContent = `${getPokemonName(state.partnerId)}와 마음을 합쳐 힘차게 응원했다!`;
+    }
+
+    function throwPokeball(ballType) {
+      if (state.bag[ballType] <= 0) {
+        showToast('볼이 부족해요! 숲속 상자(🎁)를 열어보세요!');
+        return;
+      }
+
+      playSfx('tap');
+      state.bag[ballType]--;
+      saveState();
+      updateEncounterBagUI();
+
+      const ballEmoji = ballType === 'ultra' ? '🟡' : ballType === 'great' ? '🔵' : '🔴';
+      const baseRate = ballType === 'ultra' ? 0.85 : ballType === 'great' ? 0.65 : 0.45;
+      const finalRate = Math.min(0.96, baseRate + catchBonus);
+
+      const ballEl = document.getElementById('enc-ball-anim');
+      ballEl.textContent = ballEmoji;
+      ballEl.classList.remove('hidden');
+      document.getElementById('enc-message').textContent = `가랏! 몬스터볼! 흔들... 흔들...`;
+
+      setTimeout(() => {
+        ballEl.classList.add('hidden');
+        const wildName = getPokemonName(currentWildId);
+        if (Math.random() <= finalRate) {
+          playSfx('fanfare');
+          if (!state.caughtIds.includes(currentWildId)) {
+            state.caughtIds.push(currentWildId);
+          }
+          saveState();
+          refreshAllUI();
+          document.getElementById('enc-message').textContent = `신난다! ${wildName}(을)를 잡았다! 도감에 등록되었다!`;
+          showToast(`🎉 ${wildName} 포획 성공! 전국도감 등록!`);
+          setTimeout(() => {
+            document.getElementById('modal-encounter').classList.add('hidden');
+            if (rustlingBushes.length === 0) generateBiomeMap();
+            refreshAdventureUI();
+          }, 1200);
+        } else {
+          document.getElementById('enc-message').textContent = `아깝다! ${wildName}(이)가 볼에서 튀어나왔다! 다시 던져보자!`;
+        }
+      }, 750);
+    }
+
+    function fleeEncounter() {
+      playSfx('tap');
+      document.getElementById('modal-encounter').classList.add('hidden');
+      if (rustlingBushes.length === 0) generateBiomeMap();
+      refreshAdventureUI();
+    }
+
+    /* =========================================================================
+       12. FULL NATIONAL POKÉDEX MODAL (1,025 POKÉMON, GEN 1–9)
+    ========================================================================= */
+    let selectedGenFilter = 0;
+    let filteredDexIds = [];
+    let renderedDexCount = 0;
+    let activeDetailId = 25;
+
+    function openPokedexModal() {
+      playSfx('tap');
+      document.getElementById('dex-caught-summary').textContent = state.caughtIds.length;
+      renderGenTabs();
+      filterPokedex();
+      document.getElementById('modal-pokedex').classList.remove('hidden');
+    }
+
+    function closePokedexModal() {
+      playSfx('tap');
+      document.getElementById('modal-pokedex').classList.add('hidden');
+    }
+
+    function renderGenTabs() {
+      const container = document.getElementById('dex-gen-tabs');
+      container.innerHTML = Object.keys(GEN_LABELS).map(genKey => {
+        const g = Number(genKey);
+        const active = selectedGenFilter === g;
+        return `
+          <button onclick="selectDexGen(${g})" class="btn-3d px-2.5 py-1.5 rounded-xl border-2 shrink-0 ${
+            active ? 'bg-blue-600 text-white border-blue-950' : 'bg-white text-slate-700 border-slate-300'
+          }">
+            ${GEN_LABELS[g]}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDexGen(g) {
+      playSfx('tap');
+      selectedGenFilter = g;
+      renderGenTabs();
+      filterPokedex();
+    }
+
+    function filterPokedex() {
+      const query = document.getElementById('dex-search-input').value.trim().toLowerCase();
+      const caughtOnly = document.getElementById('dex-caught-only').checked;
+
+      filteredDexIds = [];
+      for (let id = 1; id <= 1025; id++) {
+        if (selectedGenFilter !== 0 && getGeneration(id) !== selectedGenFilter) continue;
+        if (caughtOnly && !state.caughtIds.includes(id)) continue;
+        const name = getPokemonName(id).toLowerCase();
+        const numStr = String(id).padStart(4, '0');
+        if (query && !name.includes(query) && !numStr.includes(query) && !String(id).includes(query)) continue;
+        filteredDexIds.push(id);
+      }
+
+      document.getElementById('dex-grid').innerHTML = '';
+      renderedDexCount = 0;
+      document.getElementById('dex-scroll-area').scrollTop = 0;
+      renderMoreDexItems();
+    }
+
+    function renderMoreDexItems() {
+      const grid = document.getElementById('dex-grid');
+      const slice = filteredDexIds.slice(renderedDexCount, renderedDexCount + 60);
+
+      const html = slice.map(id => {
+        const caught = state.caughtIds.includes(id);
+        const name = getPokemonName(id);
+        return `
+          <button onclick="openDexDetail(${id})" class="btn-3d rounded-2xl p-2 border-2 flex flex-col items-center text-center transition-colors ${
+            caught ? 'bg-amber-50 border-amber-400' : 'bg-slate-100 border-slate-300'
+          }">
+            <span class="text-[10px] font-mono font-bold ${caught ? 'text-amber-800' : 'text-slate-400'}">No.${String(id).padStart(4, '0')}</span>
+            <div class="w-16 h-16 my-1 flex items-center justify-center ${caught ? '' : 'opacity-45 grayscale'}">
+              ${renderPokemonGraphic(id)}
+            </div>
+            <span class="font-jua text-xs sm:text-sm text-slate-900 truncate w-full">${name}</span>
+            <span class="text-[10px] font-bold mt-0.5 ${caught ? 'text-emerald-600' : 'text-slate-400'}">${caught ? '✅ 포획 완료' : '미등록'}</span>
+          </button>
+        `;
+      }).join('');
+
+      grid.insertAdjacentHTML('beforeend', html);
+      renderedDexCount += slice.length;
+
+      document.getElementById('dex-load-more-wrap').classList.toggle('hidden', renderedDexCount >= filteredDexIds.length);
+    }
+
+    function openDexDetail(id) {
+      playSfx('tap');
+      activeDetailId = id;
+      const caught = state.caughtIds.includes(id);
+      const gen = getGeneration(id);
+
+      document.getElementById('detail-num').textContent = `No.${String(id).padStart(4, '0')}`;
+      document.getElementById('detail-artwork').innerHTML = renderPokemonGraphic(id);
+      document.getElementById('detail-name').textContent = getPokemonName(id);
+      document.getElementById('detail-gen').textContent = GEN_LABELS[gen];
+      document.getElementById('detail-status-text').textContent = caught
+        ? '✅ 도감에 등록된 소중한 친구예요! 파트너로 교체할 수 있어요.'
+        : '🔍 아직 잡지 못한 포켓몬이에요! 지금 바로 야생에서 만나볼까요?';
+
+      document.getElementById('btn-detail-partner').classList.toggle('hidden', !caught);
+      document.getElementById('modal-dex-detail').classList.remove('hidden');
+    }
+
+    function closeDexDetail() {
+      document.getElementById('modal-dex-detail').classList.add('hidden');
+    }
+
+    function selectAsPartner() {
+      playSfx('care');
+      state.partnerId = activeDetailId;
+      state.partnerExp = 0;
+      state.isSleeping = false;
+      saveState();
+      closeDexDetail();
+      closePokedexModal();
+      refreshAllUI();
+      showToast(`⭐ ${getPokemonName(activeDetailId)}(을)를 파트너로 데려왔어요!`);
+    }
+
+    function encounterFromDex() {
+      closeDexDetail();
+      closePokedexModal();
+      if (state.remainingPlaySeconds <= 0) {
+        showToast('🍚 먼저 식사 타이머를 완료해서 놀이 시간을 충전해 주세요!');
+        switchTab('meal');
+        return;
+      }
+      switchTab('adventure');
+      startWildEncounter(activeDetailId);
+    }
+
+    /* =========================================================================
+       13. GLOBAL REFRESH, TOAST & BOOTSTRAP
+    ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function refreshAllUI() {
+      document.getElementById('header-dex-count').textContent = state.caughtIds.length;
+      updatePlaytimeDisplay();
+      refreshMealUI();
+      refreshTamagotchiUI();
+      if (activeTab === 'adventure') {
+        refreshAdventureUI();
+      }
+    }
+
+    window.onload = function () {
+      detectAndApplyLayout();
+      updateSoundUI();
+      applyWakeLock(true);
+      applyOfflineEggTime();
+      generateBiomeMap();
+      refreshAllUI();
+
+      // Periodic cooldown & passive egg warmth check
+      setInterval(() => {
+        applyOfflineEggTime();
+        if (activeTab === 'tamagotchi' && state.partnerId < 0) {
+          updateEggCooldownLabels();
+        }
+      }, 1000);
+    };
+  </script>
+</body>
+</html>
